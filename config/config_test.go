@@ -287,3 +287,39 @@ func TestPopulateUnmarshalError(t *testing.T) {
 		t.Fatalf("expected wrapped decode error, got %v", err)
 	}
 }
+
+func loadTestConfig(t *testing.T, extra string) (*Config, error) {
+	t.Helper()
+	fs := afero.NewMemMapFs()
+	certPath, keyPath := testCertKeyPaths(t)
+	yamlBody := strings.ReplaceAll(validConfig, "/path/to/server.crt", certPath)
+	yamlBody = strings.ReplaceAll(yamlBody, "/path/to/server.key", keyPath)
+	yamlBody += extra
+	if err := afero.WriteFile(fs, "test.yaml", []byte(yamlBody), 0o644); err != nil {
+		t.Fatalf("WriteFile error = %v", err)
+	}
+	return Load("test.yaml", fs)
+}
+
+func TestSlotsPerEpoch(t *testing.T) {
+	cfg, err := loadTestConfig(t, "")
+	if err != nil {
+		t.Fatalf("Load error = %v", err)
+	}
+	if cfg.SlotsPerEpoch != 32 {
+		t.Fatalf("expected default slots_per_epoch 32, got %d", cfg.SlotsPerEpoch)
+	}
+
+	cfg, err = loadTestConfig(t, "\nslots_per_epoch: 8\n")
+	if err != nil {
+		t.Fatalf("Load error = %v", err)
+	}
+	if cfg.SlotsPerEpoch != 8 {
+		t.Fatalf("expected slots_per_epoch 8, got %d", cfg.SlotsPerEpoch)
+	}
+
+	_, err = loadTestConfig(t, "\nslots_per_epoch: 0\n")
+	if err == nil || !strings.Contains(err.Error(), "slots_per_epoch must be greater than 0") {
+		t.Fatalf("expected slots_per_epoch error, got %v", err)
+	}
+}

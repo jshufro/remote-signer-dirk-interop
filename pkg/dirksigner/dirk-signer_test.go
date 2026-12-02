@@ -653,3 +653,28 @@ func TestSyncCommitteeMessageSigningError(t *testing.T) {
 		t.Fatalf("expected error `beacon block root is not 32 bytes`, got `%v`", err)
 	}
 }
+
+func TestEpochAtSlot(t *testing.T) {
+	for _, tc := range []struct {
+		slotsPerEpoch uint64
+		slot          uint64
+		expected      uint64
+	}{
+		{0, 3200, 100}, // zero value falls back to DefaultSlotsPerEpoch
+		{32, 3200, 100},
+		{32, 3199, 99},
+		{8, 800, 100},
+		{8, 799, 99},
+	} {
+		d := DirkSigner{SlotsPerEpoch: tc.slotsPerEpoch}
+		if got := d.epochAtSlot(tc.slot); got != tc.expected {
+			t.Errorf("slotsPerEpoch=%d slot=%d: expected epoch %d, got %d", tc.slotsPerEpoch, tc.slot, tc.expected, got)
+		}
+	}
+
+	// With 8 slots per epoch, slot 800 is in epoch 100, so it must use the current fork version.
+	d := DirkSigner{SlotsPerEpoch: 8}
+	if got := validForkInfo.ForkVersion(d.epochAtSlot(800)); !bytes.Equal(got, validForkInfo.Fork.CurrentVersion) {
+		t.Errorf("expected current fork version %x, got %x", validForkInfo.Fork.CurrentVersion, got)
+	}
+}

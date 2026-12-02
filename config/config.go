@@ -56,6 +56,9 @@ type Config struct {
 	Network            string `mapstructure:"network"`
 	genesisForkVersion []byte
 
+	// SlotsPerEpoch is the network's SLOTS_PER_EPOCH (32 for the mainnet preset)
+	SlotsPerEpoch uint64 `mapstructure:"slots_per_epoch"`
+
 	Log            *slog.Logger
 	ParsedLogLevel slog.Level
 }
@@ -122,6 +125,7 @@ func newViper(fs afero.Fs) *viper.Viper {
 	v.SetDefault("listen_address", "0.0.0.0")
 	v.SetDefault("listen_port", 9090)
 	v.SetDefault("network", "mainnet")
+	v.SetDefault("slots_per_epoch", 32)
 	v.SetDefault("otlp.secure", true)
 	return v
 
@@ -165,6 +169,9 @@ func (c *Config) validate() error {
 	}
 	if c.SSL.Cert == "" || c.SSL.PrivKey == "" {
 		return fmt.Errorf("ssl.cert and ssl.privkey must be set")
+	}
+	if c.SlotsPerEpoch == 0 {
+		return fmt.Errorf("slots_per_epoch must be greater than 0")
 	}
 	if err := c.setGenesisForkVersion(); err != nil {
 		return err

@@ -29,6 +29,7 @@ import (
 type DirkSigner struct {
 	EnableDirkMetrics  bool                // If true, Dirk registers metrics with the Prometheus registry
 	GenesisForkVersion domains.ForkVersion // Genesis fork version must be configured for validator_registration and builder_request_auth
+	SlotsPerEpoch      uint64              // Used to compute the epoch for fork version selection. Defaults to DefaultSlotsPerEpoch if zero.
 	RootCA             *x509.CertPool
 
 	dirk dirk.DirkSigner
@@ -125,6 +126,17 @@ func (d *DirkSigner) GetAccountForPubkey(ctx context.Context, pubkey [48]byte) (
 	return nil, errors.PublicKeyNotFound("account not found for pubkey: %s", hex.EncodeToString(pubkey[:]))
 }
 
+// DefaultSlotsPerEpoch is SLOTS_PER_EPOCH for the mainnet preset.
+const DefaultSlotsPerEpoch = 32
+
+func (d *DirkSigner) epochAtSlot(slot uint64) uint64 {
+	slotsPerEpoch := d.SlotsPerEpoch
+	if slotsPerEpoch == 0 {
+		slotsPerEpoch = DefaultSlotsPerEpoch
+	}
+	return slot / slotsPerEpoch
+}
+
 func (d *DirkSigner) signature(signature e2t.Signature) ([96]byte, error) {
 	b, err := typeconv.SignatureToBytes(signature)
 	if err != nil {
@@ -182,7 +194,7 @@ func (d *DirkSigner) AggregationSlotSigning(
 	// Simply right-pad the slot to 32 bytes
 	hashTreeRoot := typeconv.Uint64ToHashTreeRoot(slot)
 
-	epoch := slot / 32
+	epoch := d.epochAtSlot(slot)
 
 	domain := forkInfo.WithDomainType(domains.DomainSelectionProof).Domain(epoch)
 
@@ -210,7 +222,7 @@ func (d *DirkSigner) AggregateAndProofSigningV2(
 		if err != nil {
 			return [96]byte{}, errors.BadRequest("failed to get phase0 aggregate and proof: %w", err)
 		}
-		epoch = uint64(phase0AggregateAndProof.Data.Aggregate.Data.Slot / 32)
+		epoch = d.epochAtSlot(uint64(phase0AggregateAndProof.Data.Aggregate.Data.Slot))
 		htr = &phase0AggregateAndProof.Data
 	case "GLOAS":
 		gloasAggregateAndProof, err := aggregateAndProof.AsAggregateAndProofRequestGloas()
@@ -223,7 +235,7 @@ func (d *DirkSigner) AggregateAndProofSigningV2(
 		// The JSON schema is shared with Electra, but Gloas attestations are
 		// progressive SSZ containers, so the hash tree root differs.
 		electraAggregate := gloasAggregateAndProof.Data.Aggregate
-		epoch = uint64(electraAggregate.Data.Slot / 32)
+		epoch = d.epochAtSlot(uint64(electraAggregate.Data.Slot))
 		htr = &gloas.AggregateAndProof{
 			AggregatorIndex: gloasAggregateAndProof.Data.AggregatorIndex,
 			Aggregate: &gloas.Attestation{
@@ -239,7 +251,7 @@ func (d *DirkSigner) AggregateAndProofSigningV2(
 		if err != nil {
 			return [96]byte{}, errors.BadRequest("failed to get electra aggregate and proof: %w", err)
 		}
-		epoch = uint64(electraAggregateAndProof.Data.Aggregate.Data.Slot / 32)
+		epoch = d.epochAtSlot(uint64(electraAggregateAndProof.Data.Aggregate.Data.Slot))
 		htr = &electraAggregateAndProof.Data
 	default:
 		d.Log().Warn("unknown aggregate and proof type", "discriminator", discriminator)
@@ -258,7 +270,7 @@ func (d *DirkSigner) AttestationSigning(
 	forkInfo *fork.ForkInfo,
 ) ([96]byte, error) {
 	attestation := obj.Attestation
-	epoch := uint64(attestation.Slot / 32)
+	epoch := d.epochAtSlot(uint64(attestation.Slot))
 	domain := forkInfo.WithDomainType(domains.DomainBeaconAttester).Domain(epoch)
 	signature, err := account.SignBeaconAttestation(
 		ctx,
@@ -369,7 +381,7 @@ func (d *DirkSigner) BeaconBlockSigning(
 		return [96]byte{}, errors.BadRequest("unknown block type: %s", discriminator)
 	}
 
-	epoch := uint64(header.Slot / 32)
+	epoch := d.epochAtSlot(uint64(header.Slot))
 	domain := forkInfo.WithDomainType(domains.DomainBeaconProposer).Domain(epoch)
 	signature, err := account.SignBeaconProposal(
 		ctx,
@@ -460,7 +472,7 @@ func (d *DirkSigner) SyncCommitteeMessageSigning(
 	htr := [32]byte{}
 	copy(htr[:], beaconBlockRoot)
 
-	epoch := slot / 32
+	epoch := d.epochAtSlot(slot)
 
 	domain := forkInfo.WithDomainType(domains.DomainSyncCommittee).Domain(epoch)
 
@@ -473,7 +485,7 @@ func (d *DirkSigner) SyncCommitteeSelectionProofSigning(
 	obj *api.SyncCommitteeSelectionProofSigning,
 	forkInfo *fork.ForkInfo,
 ) ([96]byte, error) {
-	epoch := uint64(obj.SyncAggregatorSelectionData.Slot / 32)
+	epoch := d.epochAtSlot(uint64(obj.SyncAggregatorSelectionData.Slot))
 	domain := forkInfo.WithDomainType(domains.DomainSyncCommiteeSelectionProof).Domain(epoch)
 
 	return d.signHashRoot(ctx, account, &obj.SyncAggregatorSelectionData, domain)
@@ -485,7 +497,7 @@ func (d *DirkSigner) SyncCommitteeContributionAndProofSigning(
 	obj *api.SyncCommitteeContributionAndProofSigning,
 	forkInfo *fork.ForkInfo,
 ) ([96]byte, error) {
-	epoch := uint64(obj.ContributionAndProof.Contribution.Slot / 32)
+	epoch := d.epochAtSlot(uint64(obj.ContributionAndProof.Contribution.Slot))
 	domain := forkInfo.WithDomainType(domains.DomainSyncContributionAndProof).Domain(epoch)
 
 	return d.signHashRoot(ctx, account, &obj.ContributionAndProof, domain)
@@ -518,7 +530,7 @@ func (d *DirkSigner) ExecutionPayloadBidSigning(
 		if err != nil {
 			return [96]byte{}, errors.BadRequest("failed to get gloas execution payload bid: %w", err)
 		}
-		epoch := uint64(req.Data.Slot / 32)
+		epoch := d.epochAtSlot(uint64(req.Data.Slot))
 		domain := forkInfo.WithDomainType(domains.DomainBeaconBuilder).Domain(epoch)
 		return d.signHashRoot(ctx, account, &req.Data, domain)
 	default:
@@ -550,7 +562,7 @@ func (d *DirkSigner) ExecutionPayloadEnvelopeSigning(
 		if req.Data.ExecutionRequests == nil {
 			return [96]byte{}, errors.BadRequest("execution payload envelope is missing execution requests")
 		}
-		epoch := req.Data.Payload.SlotNumber / 32
+		epoch := d.epochAtSlot(req.Data.Payload.SlotNumber)
 		domain := forkInfo.WithDomainType(domains.DomainBeaconBuilder).Domain(epoch)
 		return d.signHashRoot(ctx, account, &req.Data, domain)
 	default:
@@ -576,7 +588,7 @@ func (d *DirkSigner) PayloadAttestationMessageSigning(
 		if err != nil {
 			return [96]byte{}, errors.BadRequest("failed to get gloas payload attestation message: %w", err)
 		}
-		epoch := uint64(req.Data.Slot / 32)
+		epoch := d.epochAtSlot(uint64(req.Data.Slot))
 		domain := forkInfo.WithDomainType(domains.DomainPTCAttester).Domain(epoch)
 		return d.signHashRoot(ctx, account, &req.Data, domain)
 	default:
@@ -602,7 +614,7 @@ func (d *DirkSigner) ProposerPreferencesSigning(
 		if err != nil {
 			return [96]byte{}, errors.BadRequest("failed to get gloas proposer preferences: %w", err)
 		}
-		epoch := uint64(req.Data.ProposalSlot / 32)
+		epoch := d.epochAtSlot(uint64(req.Data.ProposalSlot))
 		domain := forkInfo.WithDomainType(domains.DomainProposerPreferences).Domain(epoch)
 		return d.signHashRoot(ctx, account, &req.Data, domain)
 	default:

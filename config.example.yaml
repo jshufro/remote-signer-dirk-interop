@@ -40,3 +40,8 @@ otlp:
 # of your custom network (e.g. 0x10000910 would be hoodi)
 # Default is mainnet
 network: "mainnet"
+
+# Optional: SLOTS_PER_EPOCH of the network. Used to work out which fork version
+# (fork_info.previous_version or current_version) applies to a request's slot.
+# Default is 32 (the mainnet preset); set to 8 for minimal-preset devnets.
+slots_per_epoch: 32

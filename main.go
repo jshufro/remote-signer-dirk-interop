@@ -51,6 +51,7 @@ func startDirkSigner(ctx context.Context, cfg *config.Config) (*dirksigner.DirkS
 
 	dirkSigner := &dirksigner.DirkSigner{
 		GenesisForkVersion: domains.ForkVersion(cfg.GenesisForkVersion()),
+		SlotsPerEpoch:      cfg.SlotsPerEpoch,
 		RootCA:             cfg.SSL.CertPool,
 	}
 

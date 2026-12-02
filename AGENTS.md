@@ -69,8 +69,10 @@ Dirk to sign.
    - Unwraps versioned requests with the generated `Discriminator()` and
      `As<Schema>()` accessors and switches on the `version` string (`PHASE0`
      … `FULU`, `GLOAS`). Unknown versions return 400.
-   - Computes the epoch (`slot / 32`; **slots-per-epoch is hard-coded to 32**,
-     so only mainnet-preset networks are supported).
+   - Computes the epoch with `d.epochAtSlot(slot)`, using
+     `DirkSigner.SlotsPerEpoch` (config `slots_per_epoch`, default 32; zero
+     falls back to `DefaultSlotsPerEpoch`). Never divide by a literal 32.
+     The epoch only selects `fork_info.previous_version` vs `current_version`.
    - Builds the domain with `forkInfo.WithDomainType(domainType).Domain(epoch)`,
      or with a genesis-fork-version-based domain for fork-agnostic types.
    - Signs through one of three Dirk paths:
