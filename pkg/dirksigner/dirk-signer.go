@@ -10,7 +10,6 @@ import (
 	"sync"
 	"sync/atomic"
 
-	ssz "github.com/ferranbt/fastssz"
 	"github.com/jshufro/remote-signer-dirk-interop/generated/api"
 	"github.com/jshufro/remote-signer-dirk-interop/pkg/dirksigner/dirk"
 	"github.com/jshufro/remote-signer-dirk-interop/pkg/domains"
@@ -20,6 +19,9 @@ import (
 	tlsprovider "github.com/jshufro/remote-signer-dirk-interop/pkg/tls"
 	"github.com/jshufro/remote-signer-dirk-interop/pkg/typeconv"
 
+	"github.com/attestantio/go-eth2-client/spec/altair"
+	"github.com/attestantio/go-eth2-client/spec/gloas"
+	"github.com/attestantio/go-eth2-client/spec/phase0"
 	"github.com/herumi/bls-eth-go-binary/bls"
 	e2t "github.com/wealdtech/go-eth2-types/v2"
 	e2wd "github.com/wealdtech/go-eth2-wallet-dirk"
@@ -28,7 +30,7 @@ import (
 
 type DirkSigner struct {
 	EnableDirkMetrics  bool                // If true, Dirk registers metrics with the Prometheus registry
-	GenesisForkVersion domains.ForkVersion // Genesis fork version must be configured for validator_registration
+	GenesisForkVersion domains.ForkVersion // Genesis fork version must be configured for validator_registration and builder_request_auth
 	RootCA             *x509.CertPool
 
 	dirk dirk.DirkSigner
@@ -151,7 +153,7 @@ func (d *DirkSigner) sign(
 func (d *DirkSigner) signHashRoot(
 	ctx context.Context,
 	account e2wt.AccountProtectingSigner,
-	htr ssz.HashRoot,
+	htr typeconv.HashRoot,
 	domain domains.Domain,
 ) ([96]byte, error) {
 	htrResult, err := htr.HashTreeRoot()
@@ -202,7 +204,7 @@ func (d *DirkSigner) AggregateAndProofSigningV2(
 		return [96]byte{}, errors.BadRequest("failed to get discriminator: %w", err)
 	}
 
-	var htr ssz.HashRoot
+	var htr typeconv.HashRoot
 	var epoch uint64
 	switch discriminator {
 	case "PHASE0", "ALTAIR", "BELLATRIX", "CAPELLA", "DENEB":
@@ -212,6 +214,28 @@ func (d *DirkSigner) AggregateAndProofSigningV2(
 		}
 		epoch = uint64(phase0AggregateAndProof.Data.Aggregate.Data.Slot / 32)
 		htr = &phase0AggregateAndProof.Data
+	case "GLOAS":
+		gloasAggregateAndProof, err := aggregateAndProof.AsAggregateAndProofRequestGloas()
+		if err != nil {
+			return [96]byte{}, errors.BadRequest("failed to get gloas aggregate and proof: %w", err)
+		}
+		if gloasAggregateAndProof.Data.Aggregate == nil || gloasAggregateAndProof.Data.Aggregate.Data == nil {
+			return [96]byte{}, errors.BadRequest("gloas aggregate and proof is missing aggregate data")
+		}
+		// The JSON schema is shared with Electra, but Gloas attestations are
+		// progressive SSZ containers, so the hash tree root differs.
+		electraAggregate := gloasAggregateAndProof.Data.Aggregate
+		epoch = uint64(electraAggregate.Data.Slot / 32)
+		htr = &gloas.AggregateAndProof{
+			AggregatorIndex: gloasAggregateAndProof.Data.AggregatorIndex,
+			Aggregate: &gloas.Attestation{
+				AggregationBits: electraAggregate.AggregationBits,
+				Data:            electraAggregate.Data,
+				Signature:       electraAggregate.Signature,
+				CommitteeBits:   electraAggregate.CommitteeBits,
+			},
+			SelectionProof: gloasAggregateAndProof.Data.SelectionProof,
+		}
 	case "ELECTRA", "FULU":
 		electraAggregateAndProof, err := aggregateAndProof.AsAggregateAndProofRequestElectra()
 		if err != nil {
@@ -336,6 +360,12 @@ func (d *DirkSigner) BeaconBlockSigning(
 			return [96]byte{}, errors.BadRequest("failed to get fulu block: %w", err)
 		}
 		header = fuluBlock.BlockHeader
+	case "GLOAS":
+		gloasBlock, err := block.AsBlockRequestGloas()
+		if err != nil {
+			return [96]byte{}, errors.BadRequest("failed to get gloas block: %w", err)
+		}
+		header = gloasBlock.BlockHeader
 	default:
 		d.Log().Warn("unknown block type", "discriminator", discriminator)
 		return [96]byte{}, errors.BadRequest("unknown block type: %s", discriminator)
@@ -445,10 +475,22 @@ func (d *DirkSigner) SyncCommitteeSelectionProofSigning(
 	obj *api.SyncCommitteeSelectionProofSigning,
 	forkInfo *fork.ForkInfo,
 ) ([96]byte, error) {
-	epoch := uint64(obj.SyncAggregatorSelectionData.Slot / 32)
+	slot, err := strconv.ParseUint(obj.SyncAggregatorSelectionData.Slot, 10, 64)
+	if err != nil {
+		return [96]byte{}, errors.BadRequest("failed to parse slot: %w", err)
+	}
+	subcommitteeIndex, err := strconv.ParseUint(obj.SyncAggregatorSelectionData.SubcommitteeIndex, 10, 64)
+	if err != nil {
+		return [96]byte{}, errors.BadRequest("failed to parse subcommittee index: %w", err)
+	}
+
+	epoch := slot / 32
 	domain := forkInfo.WithDomainType(domains.DomainSyncCommiteeSelectionProof).Domain(epoch)
 
-	return d.signHashRoot(ctx, account, &obj.SyncAggregatorSelectionData, domain)
+	return d.signHashRoot(ctx, account, &altair.SyncAggregatorSelectionData{
+		Slot:              phase0.Slot(slot),
+		SubcommitteeIndex: subcommitteeIndex,
+	}, domain)
 }
 
 func (d *DirkSigner) SyncCommitteeContributionAndProofSigning(
@@ -471,4 +513,141 @@ func (d *DirkSigner) ValidatorRegistrationSigning(
 	domain := domains.ValidatorRegistrationDomain(d.GenesisForkVersion)
 
 	return d.signHashRoot(ctx, account, &obj.ValidatorRegistration, domain)
+}
+
+func (d *DirkSigner) ExecutionPayloadBidSigning(
+	ctx context.Context,
+	account e2wt.AccountProtectingSigner,
+	obj *api.ExecutionPayloadBidSigning,
+	forkInfo *fork.ForkInfo,
+) ([96]byte, error) {
+	discriminator, err := obj.ExecutionPayloadBid.Discriminator()
+	if err != nil {
+		return [96]byte{}, errors.BadRequest("failed to get discriminator: %w", err)
+	}
+
+	switch discriminator {
+	case "GLOAS":
+		req, err := obj.ExecutionPayloadBid.AsExecutionPayloadBidRequestGloas()
+		if err != nil {
+			return [96]byte{}, errors.BadRequest("failed to get gloas execution payload bid: %w", err)
+		}
+		epoch := uint64(req.Data.Slot / 32)
+		domain := forkInfo.WithDomainType(domains.DomainBeaconBuilder).Domain(epoch)
+		return d.signHashRoot(ctx, account, &req.Data, domain)
+	default:
+		d.Log().Warn("unknown execution payload bid type", "discriminator", discriminator)
+		return [96]byte{}, errors.BadRequest("unknown execution payload bid type: %s", discriminator)
+	}
+}
+
+func (d *DirkSigner) ExecutionPayloadEnvelopeSigning(
+	ctx context.Context,
+	account e2wt.AccountProtectingSigner,
+	obj *api.ExecutionPayloadEnvelopeSigning,
+	forkInfo *fork.ForkInfo,
+) ([96]byte, error) {
+	discriminator, err := obj.ExecutionPayloadEnvelope.Discriminator()
+	if err != nil {
+		return [96]byte{}, errors.BadRequest("failed to get discriminator: %w", err)
+	}
+
+	switch discriminator {
+	case "GLOAS":
+		req, err := obj.ExecutionPayloadEnvelope.AsExecutionPayloadEnvelopeRequestGloas()
+		if err != nil {
+			return [96]byte{}, errors.BadRequest("failed to get gloas execution payload envelope: %w", err)
+		}
+		if req.Data.Payload == nil {
+			return [96]byte{}, errors.BadRequest("execution payload envelope is missing payload")
+		}
+		if req.Data.ExecutionRequests == nil {
+			return [96]byte{}, errors.BadRequest("execution payload envelope is missing execution requests")
+		}
+		epoch := req.Data.Payload.SlotNumber / 32
+		domain := forkInfo.WithDomainType(domains.DomainBeaconBuilder).Domain(epoch)
+		return d.signHashRoot(ctx, account, &req.Data, domain)
+	default:
+		d.Log().Warn("unknown execution payload envelope type", "discriminator", discriminator)
+		return [96]byte{}, errors.BadRequest("unknown execution payload envelope type: %s", discriminator)
+	}
+}
+
+func (d *DirkSigner) PayloadAttestationMessageSigning(
+	ctx context.Context,
+	account e2wt.AccountProtectingSigner,
+	obj *api.PayloadAttestationMessageSigning,
+	forkInfo *fork.ForkInfo,
+) ([96]byte, error) {
+	discriminator, err := obj.PayloadAttestationMessage.Discriminator()
+	if err != nil {
+		return [96]byte{}, errors.BadRequest("failed to get discriminator: %w", err)
+	}
+
+	switch discriminator {
+	case "GLOAS":
+		req, err := obj.PayloadAttestationMessage.AsPayloadAttestationMessageRequestGloas()
+		if err != nil {
+			return [96]byte{}, errors.BadRequest("failed to get gloas payload attestation message: %w", err)
+		}
+		epoch := uint64(req.Data.Slot / 32)
+		domain := forkInfo.WithDomainType(domains.DomainPTCAttester).Domain(epoch)
+		return d.signHashRoot(ctx, account, &req.Data, domain)
+	default:
+		d.Log().Warn("unknown payload attestation message type", "discriminator", discriminator)
+		return [96]byte{}, errors.BadRequest("unknown payload attestation message type: %s", discriminator)
+	}
+}
+
+func (d *DirkSigner) ProposerPreferencesSigning(
+	ctx context.Context,
+	account e2wt.AccountProtectingSigner,
+	obj *api.ProposerPreferencesSigning,
+	forkInfo *fork.ForkInfo,
+) ([96]byte, error) {
+	discriminator, err := obj.ProposerPreferences.Discriminator()
+	if err != nil {
+		return [96]byte{}, errors.BadRequest("failed to get discriminator: %w", err)
+	}
+
+	switch discriminator {
+	case "GLOAS":
+		req, err := obj.ProposerPreferences.AsProposerPreferencesRequestGloas()
+		if err != nil {
+			return [96]byte{}, errors.BadRequest("failed to get gloas proposer preferences: %w", err)
+		}
+		epoch := uint64(req.Data.ProposalSlot / 32)
+		domain := forkInfo.WithDomainType(domains.DomainProposerPreferences).Domain(epoch)
+		return d.signHashRoot(ctx, account, &req.Data, domain)
+	default:
+		d.Log().Warn("unknown proposer preferences type", "discriminator", discriminator)
+		return [96]byte{}, errors.BadRequest("unknown proposer preferences type: %s", discriminator)
+	}
+}
+
+func (d *DirkSigner) BuilderRequestAuthSigning(
+	ctx context.Context,
+	account e2wt.AccountProtectingSigner,
+	obj *api.BuilderRequestAuthSigning,
+) ([96]byte, error) {
+	discriminator, err := obj.BuilderRequestAuth.Discriminator()
+	if err != nil {
+		return [96]byte{}, errors.BadRequest("failed to get discriminator: %w", err)
+	}
+
+	switch discriminator {
+	case "GLOAS":
+		req, err := obj.BuilderRequestAuth.AsBuilderRequestAuthRequestGloas()
+		if err != nil {
+			return [96]byte{}, errors.BadRequest("failed to get gloas builder request auth: %w", err)
+		}
+		if len(req.Data.Data) == 0 {
+			return [96]byte{}, errors.BadRequest("builder request auth data must not be empty")
+		}
+		domain := domains.BuilderRequestAuthDomain(d.GenesisForkVersion)
+		return d.signHashRoot(ctx, account, &req.Data, domain)
+	default:
+		d.Log().Warn("unknown builder request auth type", "discriminator", discriminator)
+		return [96]byte{}, errors.BadRequest("unknown builder request auth type: %s", discriminator)
+	}
 }

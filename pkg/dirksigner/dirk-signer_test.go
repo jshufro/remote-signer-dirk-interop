@@ -11,7 +11,6 @@ import (
 	"testing"
 
 	"github.com/attestantio/go-eth2-client/spec/phase0"
-	ssz "github.com/ferranbt/fastssz"
 	e2t "github.com/wealdtech/go-eth2-types/v2"
 	e2wd "github.com/wealdtech/go-eth2-wallet-dirk"
 
@@ -21,6 +20,7 @@ import (
 	"github.com/jshufro/remote-signer-dirk-interop/pkg/errors"
 	"github.com/jshufro/remote-signer-dirk-interop/pkg/fork"
 	tlstest "github.com/jshufro/remote-signer-dirk-interop/pkg/tls/test"
+	"github.com/jshufro/remote-signer-dirk-interop/pkg/typeconv"
 )
 
 // Most of the coverage is in end-to-end tests,
@@ -159,7 +159,7 @@ func (f *fakeDirkAccount) SignGeneric(ctx context.Context, message []byte, domai
 	return nil, nil
 }
 
-var _ ssz.HashRoot = (*erroringHashRoot)(nil)
+var _ typeconv.HashRoot = (*erroringHashRoot)(nil)
 
 type erroringHashRoot struct {
 	shouldError bool
@@ -170,14 +170,6 @@ func (e *erroringHashRoot) HashTreeRoot() ([32]byte, error) {
 		return [32]byte{}, errors.InternalServerError()
 	}
 	return [32]byte{}, nil
-}
-
-func (e *erroringHashRoot) GetTree() (*ssz.Node, error) {
-	return nil, nil
-}
-
-func (e *erroringHashRoot) HashTreeRootWith(hh ssz.HashWalker) error {
-	return nil
 }
 
 func TestErroringHashRoot(t *testing.T) {

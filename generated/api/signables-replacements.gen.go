@@ -6,6 +6,7 @@ import (
 	apiv1 "github.com/attestantio/go-eth2-client/api/v1"
 	"github.com/attestantio/go-eth2-client/spec/altair"
 	"github.com/attestantio/go-eth2-client/spec/electra"
+	"github.com/attestantio/go-eth2-client/spec/gloas"
 	"github.com/attestantio/go-eth2-client/spec/phase0"
 )
 
@@ -15,7 +16,11 @@ type AttestationData = phase0.AttestationData
 type BeaconBlock = phase0.BeaconBlock
 type BeaconBlockAltair = altair.BeaconBlock
 type BeaconBlockHeader = phase0.BeaconBlockHeader
+type BuilderRequestAuthGloas = gloas.BuilderRequestAuth
 type ContributionAndProof = altair.ContributionAndProof
-type SyncAggregatorSelectionData = altair.SyncAggregatorSelectionData
+type ExecutionPayloadBidGloas = gloas.ExecutionPayloadBid
+type ExecutionPayloadEnvelopeGloas = gloas.ExecutionPayloadEnvelope
+type PayloadAttestationDataGloas = gloas.PayloadAttestationData
+type ProposerPreferencesGloas = gloas.ProposerPreferences
 type ValidatorRegistration = apiv1.ValidatorRegistration
 type VoluntaryExit = phase0.VoluntaryExit

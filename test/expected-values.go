@@ -85,6 +85,27 @@ var phase0AggregateAndProof string
 //go:embed testdata/electra-aggregate-and-proof.json
 var electraAggregateAndProof string
 
+//go:embed testdata/gloas-beacon-block.json
+var gloasBeaconBlock string
+
+//go:embed testdata/gloas-aggregate-and-proof.json
+var gloasAggregateAndProof string
+
+//go:embed testdata/gloas-execution-payload-bid.json
+var gloasExecutionPayloadBid string
+
+//go:embed testdata/gloas-execution-payload-envelope.json
+var gloasExecutionPayloadEnvelope string
+
+//go:embed testdata/gloas-payload-attestation-message.json
+var gloasPayloadAttestationMessage string
+
+//go:embed testdata/gloas-proposer-preferences.json
+var gloasProposerPreferences string
+
+//go:embed testdata/gloas-builder-request-auth.json
+var gloasBuilderRequestAuth string
+
 func init() {
 	interopTestAccount, err := hex.DecodeString(strings.TrimPrefix(InteropTestAccountStr, "0x"))
 	if err != nil {
@@ -185,8 +206,8 @@ func syncCommitteeSelectionProofSigning() *api.SyncCommitteeSelectionProofSignin
 	return &api.SyncCommitteeSelectionProofSigning{
 		Type: api.SYNCCOMMITTEESELECTIONPROOF,
 		SyncAggregatorSelectionData: api.SyncAggregatorSelectionData{
-			Slot:              6209536,
-			SubcommitteeIndex: 10,
+			Slot:              "6209536",
+			SubcommitteeIndex: "10",
 		},
 		ForkInfo: fork,
 	}
@@ -397,6 +418,55 @@ func InteropSigningTestCases() []SigningTestCase {
 			ExpectedHttpStatus: http.StatusOK,
 		},
 		{
+			// gloas beacon block
+			Pubkey:             pubkeyStr,
+			RawBody:            gloasBeaconBlock,
+			ExpectedSignature:  "0x95508b4c34c3c81af0bec039cde9cffd5b615f792b1bd379401e2b1f64a3bdbdec6093f130b2b895a6acab0969b7972f181e2c5238f1b6545089b5457e1a9ff2ba81e13ce718ec2d12fd0bf1382e3d7fb7cc5225211218ab9c6dfc6c05bae4f8",
+			ExpectedHttpStatus: http.StatusOK,
+		},
+		{
+			// gloas aggregate and proof
+			Pubkey:             pubkeyStr,
+			RawBody:            gloasAggregateAndProof,
+			ExpectedSignature:  "0x91ee856eaf6aebbb4dac3a2f9d9711d36c07be1faf7b6428ebcbd55093d5760edbb14b6ecc56652c59dae958b1152ac415e34301cbe90dea83e6a16a0a9e08b3b8e8c8694c3a67330e5d1ce91f2e209bfecd7221fe0e84f1139d91cbb4eb2913",
+			ExpectedHttpStatus: http.StatusOK,
+		},
+		{
+			// gloas execution payload bid
+			Pubkey:             pubkeyStr,
+			RawBody:            gloasExecutionPayloadBid,
+			ExpectedSignature:  "0xa38bc75e1ce33e4b8f726943d7787f3d228a5685f4dc78f88e14bf92462e2254626dc09f27c5caf98f61ed429a9be54c1978fec613c9c7a2f36821aa9b1db16e40f7fd29edb9114a6396d67e2d9af8112f417f72eee2c6fbc2f20ee954962564",
+			ExpectedHttpStatus: http.StatusOK,
+		},
+		{
+			// gloas execution payload envelope
+			Pubkey:             pubkeyStr,
+			RawBody:            gloasExecutionPayloadEnvelope,
+			ExpectedSignature:  "0xaa509131dc1f7a0900ade419932a68cb378fcc6fd3341e937c7d34b7c7006232e841bec4dd5ed9e74406a67dcdf53c9b06dd78a08b035fe0628d9495659b39ebc69bd07d75c549340f8d2c4620a08ea90b0902d841c64baff4a5760352ddf2d2",
+			ExpectedHttpStatus: http.StatusOK,
+		},
+		{
+			// gloas payload attestation message
+			Pubkey:             pubkeyStr,
+			RawBody:            gloasPayloadAttestationMessage,
+			ExpectedSignature:  "0x8885c2e9cf8d20811e8ef2c65085ed36c701aa42764165290f785ceafcdc48f4556a2d4fecb219782c13ee60ce6b931f0ecdf02217fed7023eeb70fed11677292d3673ebe8446306b521e4ce815ef568a7fab3025b30caf763471098370928fa",
+			ExpectedHttpStatus: http.StatusOK,
+		},
+		{
+			// gloas proposer preferences
+			Pubkey:             pubkeyStr,
+			RawBody:            gloasProposerPreferences,
+			ExpectedSignature:  "0xb02ab69c42ca2923a38883d47a37d0bcc97428bf027889675134b056842cce455520de4df4bd85e2decfe55c4b9f0c050bf993aed7b17c0cb00b35c9a78eff528ddff6613ea0b28a5f906a14bdf57fa5bde784860d11c8925e021cdc2c3ad554",
+			ExpectedHttpStatus: http.StatusOK,
+		},
+		{
+			// gloas builder request auth
+			Pubkey:             pubkeyStr,
+			RawBody:            gloasBuilderRequestAuth,
+			ExpectedSignature:  "0xb11e0ac7d8df1988b1b2cd74db2bd63702063d04060e2a61e417888c1d49b5fe84a4aaa483b8fa1407fd8a03d18a82fc0dd96d4813a3de16bce69c2672b1ac6855d80da541f0bf0f4d72fd765fed6226b882c955f33f99c411a7ff8109b983ba",
+			ExpectedHttpStatus: http.StatusOK,
+		},
+		{
 			// aggregation slot sligning
 			Pubkey:             pubkeyStr,
 			SignableMsg:        aggregationSlotSigning(),
@@ -525,6 +595,55 @@ func DistributedSigningTestCases() []SigningTestCase {
 			Pubkey:             pubkeyStr,
 			RawBody:            electraAggregateAndProof,
 			ExpectedSignature:  "0xb31b20a8c870bed23ae3cf0ba09b15ae0d66cd6b95174c5f32bfb033d1b8ce79f422da642d6023122c4b2949434ee5c20a97d6fe96fe51534ca4aa1c1d024d28048150409a4fd17764e0c75e06c5851bb24a3c454dd6f0e8b922c351c3d861b2",
+			ExpectedHttpStatus: http.StatusOK,
+		},
+		{
+			// gloas beacon block
+			Pubkey:             pubkeyStr,
+			RawBody:            gloasBeaconBlock,
+			ExpectedSignature:  "0x981c236d3c1d7bef4072ce7d3f2bac3d991a84bc3c79c8b2de1ee7ee8f02d77cf7b82e6c04766b94b9d097a977a8c476061dce5b84199cbffddd4882e0f7a13c336b9b7df821617f4e6c395ba5a634033597ddebc31f10250921d133324ca069",
+			ExpectedHttpStatus: http.StatusOK,
+		},
+		{
+			// gloas aggregate and proof
+			Pubkey:             pubkeyStr,
+			RawBody:            gloasAggregateAndProof,
+			ExpectedSignature:  "0xa3963591deee4ea4a932deccf155d4d5d9768733eda654288a91b8e454dc4525e27c761eaa44ecbbe80631a57f66ed94179255607d8831c1bdad35ef6225ebd53c57c41e593866b5a1d6ebb15ef230d9cf8207e7533123684320d8b93724408b",
+			ExpectedHttpStatus: http.StatusOK,
+		},
+		{
+			// gloas execution payload bid
+			Pubkey:             pubkeyStr,
+			RawBody:            gloasExecutionPayloadBid,
+			ExpectedSignature:  "0x836debe10a6e2040e56803285a3d525571d95364e0de488c1134d50e38089491a3e1e67bd0c49ccc168a45c57227c6a908b33f5718981d8ae1e18668aad9e0b944e1a77cde2f0484a68c2822c241088d68aea5748c10017952bfe230424b438a",
+			ExpectedHttpStatus: http.StatusOK,
+		},
+		{
+			// gloas execution payload envelope
+			Pubkey:             pubkeyStr,
+			RawBody:            gloasExecutionPayloadEnvelope,
+			ExpectedSignature:  "0x908fd36b469dc28dab01b3724f2c711f16895272f4b93f06ab7b031698bfbb6b01d2a0df2438c301f1b8d857e2cd1ccc0f1c9b4968efd6804fd2a987df55f223aadd69589d06d00f10b3a6cd8883fec508ab5bf235ce6472be02ff03da8b80da",
+			ExpectedHttpStatus: http.StatusOK,
+		},
+		{
+			// gloas payload attestation message
+			Pubkey:             pubkeyStr,
+			RawBody:            gloasPayloadAttestationMessage,
+			ExpectedSignature:  "0x9987e5e8ee82f4bf44dec48ed08ac58c638eb9a2eab975c5f412c12282e842e5b5eeb60e6b8d090103dede3bf2003d25103e53053b4e9cbbaf02c93b239f764c2a89785bedec62cfba5580a5fdc14e9398055d4f52f7234e484e80883d1d50c1",
+			ExpectedHttpStatus: http.StatusOK,
+		},
+		{
+			// gloas proposer preferences
+			Pubkey:             pubkeyStr,
+			RawBody:            gloasProposerPreferences,
+			ExpectedSignature:  "0xa53320162b83f6bf2dd028479f1b96b1f7ad52bfa1299d44e7c310b7bfded853fac979b993867a60c9a599892dd490ed0e71bcf9c718c50e2cc87f7cbbd8fcceb8d9dbf809a933d0bb2ac57fee3dbb0fa5cb643148a16d3f994a4ba75832db7b",
+			ExpectedHttpStatus: http.StatusOK,
+		},
+		{
+			// gloas builder request auth
+			Pubkey:             pubkeyStr,
+			RawBody:            gloasBuilderRequestAuth,
+			ExpectedSignature:  "0x8d06d4e334d43f60c48582df1aee68882bf27ec971f64d760ae936da53a064f175d4994d9310c13cb1048ed9b92849e506d7021cbbb8133d1b8bd58879774d299c68351935d5992dab3292f9d70bcee5809545be7228f00a2e30493376f2299e",
 			ExpectedHttpStatus: http.StatusOK,
 		},
 		{

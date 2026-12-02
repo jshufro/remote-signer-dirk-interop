@@ -50,6 +50,14 @@ func ValidatorRegistrationDomain(genesisForkVersion ForkVersion) Domain {
 	)
 }
 
+func BuilderRequestAuthDomain(genesisForkVersion ForkVersion) Domain {
+	return ComputeDomain(
+		DomainBuilderRequestAuth,
+		genesisForkVersion,
+		Root{},
+	)
+}
+
 var (
 	// phase0
 	DomainBeaconProposer    = DomainType{0x00, 0x00, 0x00, 0x00}
@@ -70,7 +78,14 @@ var (
 	// capella
 	DomainBlsToExecutionChange = DomainType{0x0A, 0x00, 0x00, 0x00}
 
+	// gloas
+	DomainBeaconBuilder       = DomainType{0x0B, 0x00, 0x00, 0x00}
+	DomainPTCAttester         = DomainType{0x0C, 0x00, 0x00, 0x00}
+	DomainProposerPreferences = DomainType{0x0D, 0x00, 0x00, 0x00}
+
 	// non-spec domains
 	// builder domain is just (0x00 | ApplicationMask)
 	DomainApplicationBuilder = DomainApplicationMask
+	// builder-specs (gloas): out-of-protocol builder request authentication
+	DomainBuilderRequestAuth = DomainType{0x0B, 0x00, 0x00, 0x01}
 )
