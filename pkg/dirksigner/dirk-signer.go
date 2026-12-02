@@ -19,9 +19,7 @@ import (
 	tlsprovider "github.com/jshufro/remote-signer-dirk-interop/pkg/tls"
 	"github.com/jshufro/remote-signer-dirk-interop/pkg/typeconv"
 
-	"github.com/attestantio/go-eth2-client/spec/altair"
 	"github.com/attestantio/go-eth2-client/spec/gloas"
-	"github.com/attestantio/go-eth2-client/spec/phase0"
 	"github.com/herumi/bls-eth-go-binary/bls"
 	e2t "github.com/wealdtech/go-eth2-types/v2"
 	e2wd "github.com/wealdtech/go-eth2-wallet-dirk"
@@ -475,22 +473,10 @@ func (d *DirkSigner) SyncCommitteeSelectionProofSigning(
 	obj *api.SyncCommitteeSelectionProofSigning,
 	forkInfo *fork.ForkInfo,
 ) ([96]byte, error) {
-	slot, err := strconv.ParseUint(obj.SyncAggregatorSelectionData.Slot, 10, 64)
-	if err != nil {
-		return [96]byte{}, errors.BadRequest("failed to parse slot: %w", err)
-	}
-	subcommitteeIndex, err := strconv.ParseUint(obj.SyncAggregatorSelectionData.SubcommitteeIndex, 10, 64)
-	if err != nil {
-		return [96]byte{}, errors.BadRequest("failed to parse subcommittee index: %w", err)
-	}
-
-	epoch := slot / 32
+	epoch := uint64(obj.SyncAggregatorSelectionData.Slot / 32)
 	domain := forkInfo.WithDomainType(domains.DomainSyncCommiteeSelectionProof).Domain(epoch)
 
-	return d.signHashRoot(ctx, account, &altair.SyncAggregatorSelectionData{
-		Slot:              phase0.Slot(slot),
-		SubcommitteeIndex: subcommitteeIndex,
-	}, domain)
+	return d.signHashRoot(ctx, account, &obj.SyncAggregatorSelectionData, domain)
 }
 
 func (d *DirkSigner) SyncCommitteeContributionAndProofSigning(

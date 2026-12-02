@@ -1250,12 +1250,6 @@ type SyncAggregate struct {
 	SyncCommitteeSignature string `json:"sync_committee_signature,omitempty"`
 }
 
-// SyncAggregatorSelectionData defines model for SyncAggregatorSelectionData.
-type SyncAggregatorSelectionData struct {
-	Slot              string `json:"slot,omitempty"`
-	SubcommitteeIndex string `json:"subcommittee_index,omitempty"`
-}
-
 // SyncCommitteeContributionAndProofSigning defines model for SyncCommitteeContributionAndProofSigning.
 type SyncCommitteeContributionAndProofSigning struct {
 	ContributionAndProof ContributionAndProof `json:"contribution_and_proof"`

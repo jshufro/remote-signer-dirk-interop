@@ -16,6 +16,7 @@ output-options:
     - "BeaconBlockBody"
     - "VoluntaryExit"
     - "SyncCommitteeContribution"
+    - "SyncAggregatorSelectionData"
     - "ContributionAndProof"
     - "ValidatorRegistration"
     - "ExecutionPayloadBidGloas"

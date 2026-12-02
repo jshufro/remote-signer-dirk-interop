@@ -206,8 +206,8 @@ func syncCommitteeSelectionProofSigning() *api.SyncCommitteeSelectionProofSignin
 	return &api.SyncCommitteeSelectionProofSigning{
 		Type: api.SYNCCOMMITTEESELECTIONPROOF,
 		SyncAggregatorSelectionData: api.SyncAggregatorSelectionData{
-			Slot:              "6209536",
-			SubcommitteeIndex: "10",
+			Slot:              6209536,
+			SubcommitteeIndex: 10,
 		},
 		ForkInfo: fork,
 	}

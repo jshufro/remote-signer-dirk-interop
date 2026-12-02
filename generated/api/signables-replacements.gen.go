@@ -22,5 +22,6 @@ type ExecutionPayloadBidGloas = gloas.ExecutionPayloadBid
 type ExecutionPayloadEnvelopeGloas = gloas.ExecutionPayloadEnvelope
 type PayloadAttestationDataGloas = gloas.PayloadAttestationData
 type ProposerPreferencesGloas = gloas.ProposerPreferences
+type SyncAggregatorSelectionData = altair.SyncAggregatorSelectionData
 type ValidatorRegistration = apiv1.ValidatorRegistration
 type VoluntaryExit = phase0.VoluntaryExit

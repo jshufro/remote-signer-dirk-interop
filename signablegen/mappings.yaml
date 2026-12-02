@@ -13,6 +13,7 @@ types:
   BeaconBlockAltair: altair.BeaconBlock
   BeaconBlockHeader: phase0.BeaconBlockHeader
   VoluntaryExit: phase0.VoluntaryExit
+  SyncAggregatorSelectionData: altair.SyncAggregatorSelectionData
   ContributionAndProof: altair.ContributionAndProof
   ValidatorRegistration: apiv1.ValidatorRegistration
   ExecutionPayloadBidGloas: gloas.ExecutionPayloadBid
