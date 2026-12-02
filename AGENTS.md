@@ -97,8 +97,17 @@ Dirk to sign.
 Errors: return `errors.BadRequest(...)` for malformed input and
 `errors.PublicKeyNotFound(...)` for unknown keys. Use `d.returnUnexpectedFailure`
 (which logs and returns an opaque 500) for internal or Dirk failures. Dirk
-refusals, including slashing-protection denials, currently surface as 500;
-`errors.SlashingProtectionTriggered` (412) exists but is not wired up.
+refusals, including slashing-protection denials, surface as 500.
+`errors.SlashingProtectionTriggered` (412) exists but is deliberately unused,
+because the cause of a Dirk denial can't be determined:
+- Dirk returns the same `DENIED` state for slashing-protection rule failures,
+  locked accounts, access-control failures, and malformed requests. The reason
+  appears only in Dirk's own log.
+- `go-eth2-wallet-dirk` reduces that state to a fixed error string ("request
+  to obtain signature denied", or "not enough signatures: … denied" for
+  distributed wallets).
+
+Mapping "denied" to 412 would misreport misconfiguration as slashing protection.
 
 The optional `signingRoot` field that requests may carry is ignored; the root
 is always recomputed.
