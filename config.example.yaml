@@ -13,6 +13,10 @@ dirk:
     - "dirk.example.com:9091"
     - "dirk-two.example.com:9091"
   wallet: "wallet-name"
+  # Optional: how often to re-fetch the wallet's accounts from Dirk.
+  # A GET to /api/v1/eth2/publicKeys also refreshes immediately and restarts this interval.
+  # Default is 10m.
+  account_refresh_interval: 10m
 
 # TLS for authing to Dirk
 ssl:

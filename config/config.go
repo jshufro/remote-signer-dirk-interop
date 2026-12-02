@@ -26,6 +26,8 @@ type Config struct {
 		Timeout   time.Duration `mapstructure:"timeout"`
 		Endpoints []string      `mapstructure:"endpoints"`
 		Wallet    string        `mapstructure:"wallet"`
+		// AccountRefreshInterval is how often the account list is re-fetched from Dirk
+		AccountRefreshInterval time.Duration `mapstructure:"account_refresh_interval"`
 	} `mapstructure:"dirk"`
 
 	// TLS: required for serving and/or connecting to Dirk
@@ -126,6 +128,7 @@ func newViper(fs afero.Fs) *viper.Viper {
 	v.SetDefault("listen_port", 9090)
 	v.SetDefault("network", "mainnet")
 	v.SetDefault("slots_per_epoch", 32)
+	v.SetDefault("dirk.account_refresh_interval", 10*time.Minute)
 	v.SetDefault("otlp.secure", true)
 	return v
 
@@ -169,6 +172,9 @@ func (c *Config) validate() error {
 	}
 	if c.SSL.Cert == "" || c.SSL.PrivKey == "" {
 		return fmt.Errorf("ssl.cert and ssl.privkey must be set")
+	}
+	if c.Dirk.AccountRefreshInterval <= 0 {
+		return fmt.Errorf("dirk.account_refresh_interval must be greater than 0")
 	}
 	if c.SlotsPerEpoch == 0 {
 		return fmt.Errorf("slots_per_epoch must be greater than 0")

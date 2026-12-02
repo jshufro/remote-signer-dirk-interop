@@ -50,12 +50,22 @@ Dirk to sign.
    `service.NewService`. HTTP routing comes from the oapi-codegen'd
    `api.HandlerWithOptions`. `/healthcheck` always returns `UP`. `/metrics` is
    served on the main port or on a separate listener (`metrics.*` config).
-2. `GET /api/v1/eth2/publicKeys` → `Service.PUBLICKEYLIST` → asks Dirk for the
-   wallet's accounts and refreshes the pubkey→account cache.
+2. **Account cache.** `DirkSigner` keeps a pubkey→account cache (`sync.Map`).
+   - `Open` primes it, then starts a goroutine that refreshes it every
+     `dirk.account_refresh_interval` (default 10m), with each refresh bounded
+     by `dirk.timeout`.
+   - `GET /api/v1/eth2/publicKeys` (`Service.PUBLICKEYLIST` →
+     `DirkSigner.GetPublicKeys`) refreshes immediately, returns the fresh
+     list, and restarts the interval.
+   - The cache is add-only. `Dirk.GetAccounts` swallows errors, so a failed
+     refresh returns fewer accounts; evicting on that would turn a Dirk blip
+     into 404s. Accounts removed from Dirk stay cached until restart; signing
+     with them fails at Dirk.
+   - `DirkSigner.Close` stops the refresher. `main` defers it, and e2e tests
+     register it with `t.Cleanup`.
 3. `POST /api/v1/eth2/sign/{identifier}` → `Service.SIGN`:
    - Decodes the identifier as a 48-byte BLS pubkey and looks up the account
-     in the cache (404 if absent; the cache is only refreshed at startup and on
-     `PUBLICKEYLIST`).
+     in the cache (404 if absent).
    - Decodes the body once into `GenericBody` (`type` and `fork_info`) to pick
      the concrete type through `generated.StringToSignableType`, then decodes
      it again into that concrete type.

@@ -9,6 +9,7 @@ import (
 	"strconv"
 	"sync"
 	"sync/atomic"
+	"time"
 
 	"github.com/jshufro/remote-signer-dirk-interop/generated/api"
 	"github.com/jshufro/remote-signer-dirk-interop/pkg/dirksigner/dirk"
@@ -32,12 +33,27 @@ type DirkSigner struct {
 	SlotsPerEpoch      uint64              // Used to compute the epoch for fork version selection. Defaults to DefaultSlotsPerEpoch if zero.
 	RootCA             *x509.CertPool
 
+	// AccountRefreshInterval is how often the pubkey→account cache is refreshed from Dirk.
+	// Defaults to DefaultAccountRefreshInterval if zero.
+	AccountRefreshInterval time.Duration
+	// AccountRefreshTimeout bounds each periodic refresh. Defaults to DefaultAccountRefreshTimeout if zero.
+	AccountRefreshTimeout time.Duration
+
 	dirk dirk.DirkSigner
 
 	accounts sync.Map
 	started  atomic.Bool
 	logger   *slog.Logger
+
+	refreshReset chan struct{}
+	stopRefresh  context.CancelFunc
+	refreshDone  chan struct{}
 }
+
+const (
+	DefaultAccountRefreshInterval = 10 * time.Minute
+	DefaultAccountRefreshTimeout  = 30 * time.Second
+)
 
 func init() {
 	// Initialize the BLS library
@@ -89,12 +105,76 @@ func (d *DirkSigner) Open(
 	}
 
 	// Prime the account pubkey map
-	_ = d.getPublicKeys(ctx)
+	_ = d.refreshAccounts(ctx)
+	d.startAccountRefresher()
 
 	return nil
 }
 
-func (d *DirkSigner) getPublicKeys(ctx context.Context) [][48]byte {
+// Close stops the periodic account refresh. It is safe to call more than once,
+// and on a signer that was never opened.
+func (d *DirkSigner) Close() {
+	if d.stopRefresh == nil {
+		return
+	}
+	d.stopRefresh()
+	<-d.refreshDone
+}
+
+// startAccountRefresher refreshes the account cache every AccountRefreshInterval
+// until Close is called. GetPublicKeys refreshes immediately and restarts the interval.
+func (d *DirkSigner) startAccountRefresher() {
+	interval := d.AccountRefreshInterval
+	if interval <= 0 {
+		interval = DefaultAccountRefreshInterval
+	}
+	timeout := d.AccountRefreshTimeout
+	if timeout <= 0 {
+		timeout = DefaultAccountRefreshTimeout
+	}
+
+	ctx, cancel := context.WithCancel(context.Background())
+	d.stopRefresh = cancel
+	d.refreshReset = make(chan struct{}, 1)
+	d.refreshDone = make(chan struct{})
+
+	go func() {
+		defer close(d.refreshDone)
+		timer := time.NewTimer(interval)
+		defer timer.Stop()
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case <-d.refreshReset:
+				timer.Reset(interval)
+			case <-timer.C:
+				refreshCtx, refreshCancel := context.WithTimeout(ctx, timeout)
+				keys := d.refreshAccounts(refreshCtx)
+				refreshCancel()
+				d.Log().Debug("refreshed dirk accounts", "count", len(keys))
+				timer.Reset(interval)
+			}
+		}
+	}()
+}
+
+// resetAccountRefreshTimer restarts the refresh interval. It never blocks.
+func (d *DirkSigner) resetAccountRefreshTimer() {
+	if d.refreshReset == nil {
+		return
+	}
+	select {
+	case d.refreshReset <- struct{}{}:
+	default:
+		// A reset is already pending.
+	}
+}
+
+// refreshAccounts fetches the wallet's accounts from Dirk and adds them to the cache.
+// Accounts are never removed: Dirk errors yield a partial (or empty) list, and
+// dropping accounts on a transient failure would make signing requests 404.
+func (d *DirkSigner) refreshAccounts(ctx context.Context) [][48]byte {
 	accounts := d.dirk.GetAccounts(ctx)
 	out := make([][48]byte, 0)
 	for _, account := range accounts {
@@ -108,8 +188,9 @@ func (d *DirkSigner) getPublicKeys(ctx context.Context) [][48]byte {
 }
 
 func (d *DirkSigner) GetPublicKeys(ctx context.Context) ([][48]byte, error) {
-
-	return d.getPublicKeys(ctx), nil
+	keys := d.refreshAccounts(ctx)
+	d.resetAccountRefreshTimer()
+	return keys, nil
 }
 
 func (d *DirkSigner) GetAccountForPubkey(ctx context.Context, pubkey [48]byte) (e2wt.AccountProtectingSigner, error) {

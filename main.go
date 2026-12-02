@@ -52,7 +52,10 @@ func startDirkSigner(ctx context.Context, cfg *config.Config) (*dirksigner.DirkS
 	dirkSigner := &dirksigner.DirkSigner{
 		GenesisForkVersion: domains.ForkVersion(cfg.GenesisForkVersion()),
 		SlotsPerEpoch:      cfg.SlotsPerEpoch,
-		RootCA:             cfg.SSL.CertPool,
+
+		AccountRefreshInterval: cfg.Dirk.AccountRefreshInterval,
+		AccountRefreshTimeout:  cfg.Dirk.Timeout,
+		RootCA:                 cfg.SSL.CertPool,
 	}
 
 	dirkSigner.SetLogger(cfg.Log)
@@ -267,6 +270,7 @@ func main() {
 		cfg.Log.Error("failed to start dirk signer", "error", err)
 		os.Exit(1)
 	}
+	defer dirkSigner.Close()
 
 	service, err := service.NewService(dirkSigner)
 	if err != nil {

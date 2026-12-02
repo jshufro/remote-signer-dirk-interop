@@ -113,6 +113,7 @@ func newDirkSigner(t *testing.T, walletName string, endpoints []*e2wd.Endpoint, 
 	if err != nil {
 		return nil, fmt.Errorf("failed to open dirk signer: %w", err)
 	}
+	t.Cleanup(dirkSigner.Close)
 
 	return dirkSigner, nil
 }
