@@ -177,7 +177,7 @@ func TestErroringHashRoot(t *testing.T) {
 	dirk := DirkSigner{
 		logger: slog.New(slog.NewTextHandler(&logBuf, &slog.HandlerOptions{})),
 	}
-	_, err := dirk.signHashRoot(t.Context(), nil, &erroringHashRoot{shouldError: true}, validForkInfo.WithDomainType(domains.DomainSelectionProof).Domain(0))
+	_, err := dirk.signHashRoot(t.Context(), nil, &erroringHashRoot{shouldError: true}, validForkInfo.WithDomainType(domains.DomainSelectionProof).Domain(0), "")
 	if err == nil {
 		t.Fatalf("expected error, got %v", err)
 	}
@@ -202,7 +202,7 @@ func TestSignGenericError(t *testing.T) {
 	}
 	fakeAccount := fakeDirkAccount{shouldError: true}
 	dirk.dirk = &fakeDirk{accounts: []fakeDirkAccount{fakeAccount}}
-	_, err := dirk.sign(t.Context(), &fakeAccount, [32]byte{}, validForkInfo.WithDomainType(domains.DomainSelectionProof).Domain(0))
+	_, err := dirk.sign(t.Context(), &fakeAccount, [32]byte{}, validForkInfo.WithDomainType(domains.DomainSelectionProof).Domain(0), "")
 	if err == nil {
 		t.Fatalf("expected error, got %v", err)
 	}

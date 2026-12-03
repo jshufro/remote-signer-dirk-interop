@@ -360,3 +360,21 @@ func TestAccountRefreshInterval(t *testing.T) {
 		}
 	}
 }
+
+func TestStrictSigningRoot(t *testing.T) {
+	cfg, err := loadTestConfig(t, "")
+	if err != nil {
+		t.Fatalf("Load error = %v", err)
+	}
+	if cfg.StrictSigningRoot {
+		t.Fatalf("expected strict_signing_root to default to false")
+	}
+
+	cfg, err = loadTestConfig(t, "\nstrict_signing_root: true\n")
+	if err != nil {
+		t.Fatalf("Load error = %v", err)
+	}
+	if !cfg.StrictSigningRoot {
+		t.Fatalf("expected strict_signing_root true")
+	}
+}

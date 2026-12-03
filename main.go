@@ -52,6 +52,7 @@ func startDirkSigner(ctx context.Context, cfg *config.Config) (*dirksigner.DirkS
 	dirkSigner := &dirksigner.DirkSigner{
 		GenesisForkVersion: domains.ForkVersion(cfg.GenesisForkVersion()),
 		SlotsPerEpoch:      cfg.SlotsPerEpoch,
+		StrictSigningRoot:  cfg.StrictSigningRoot,
 
 		AccountRefreshInterval: cfg.Dirk.AccountRefreshInterval,
 		AccountRefreshTimeout:  cfg.Dirk.Timeout,

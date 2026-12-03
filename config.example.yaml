@@ -49,3 +49,9 @@ network: "mainnet"
 # (fork_info.previous_version or current_version) applies to a request's slot.
 # Default is 32 (the mainnet preset); set to 8 for minimal-preset devnets.
 slots_per_epoch: 32
+
+# Optional: requests may include a signingRoot field. It is always compared with the
+# signing root computed from the request; a mismatch is logged as a warning.
+# When true, a mismatch (or an invalid signingRoot) is also rejected with a 400.
+# Default is false.
+strict_signing_root: false

@@ -61,6 +61,10 @@ type Config struct {
 	// SlotsPerEpoch is the network's SLOTS_PER_EPOCH (32 for the mainnet preset)
 	SlotsPerEpoch uint64 `mapstructure:"slots_per_epoch"`
 
+	// StrictSigningRoot rejects requests whose optional signingRoot doesn't match the computed
+	// signing root with a 400. When false, mismatches are only logged as warnings.
+	StrictSigningRoot bool `mapstructure:"strict_signing_root"`
+
 	Log            *slog.Logger
 	ParsedLogLevel slog.Level
 }
@@ -128,6 +132,7 @@ func newViper(fs afero.Fs) *viper.Viper {
 	v.SetDefault("listen_port", 9090)
 	v.SetDefault("network", "mainnet")
 	v.SetDefault("slots_per_epoch", 32)
+	v.SetDefault("strict_signing_root", false)
 	v.SetDefault("dirk.account_refresh_interval", 10*time.Minute)
 	v.SetDefault("otlp.secure", true)
 	return v

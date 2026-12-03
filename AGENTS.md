@@ -109,8 +109,29 @@ because the cause of a Dirk denial can't be determined:
 
 Mapping "denied" to 412 would misreport misconfiguration as slashing protection.
 
-The optional `signingRoot` field that requests may carry is ignored; the root
-is always recomputed.
+**`signingRoot` verification.** Every request type may carry an optional
+`signingRoot`. The signer always signs the root it computes itself, but
+`checkSigningRoot` compares the supplied value against
+`compute_signing_root(object_root, domain)` before contacting Dirk:
+- Generic signing runs the check in `sign` / `signHashRoot`; proposals and
+  attestations check explicitly before `SignBeaconProposal` /
+  `SignBeaconAttestation`. Any new signing path must pass `obj.SigningRoot`
+  through.
+- A mismatch or an unparseable value is always logged as a warning. With
+  `strict_signing_root: true` (default false) it is also rejected with a 400
+  (`errors.BadRequest`) and Dirk is never called.
+- It is a 400 rather than a new status so the service stays compliant with the
+  upstream spec, which only defines 200/400/404/412/500.
+- An absent or empty `signingRoot` is not checked.
+
+`pkg/dirksigner/signing-root_test.go` runs every request example in the
+upstream `sign.yaml` through the signer in strict mode. This checks the
+computed roots against the spec's own `signingRoot` values. The signer uses
+genesis fork version `0x00000001` (`specGenesisForkVersion`), which is what the
+examples assume. Two upstream examples are wrong and are listed, with reasons,
+in `knownBadSpecExamples`. The
+test fails if one of them starts matching, so remove it from the list when the
+spec is fixed.
 
 ## Signing types and domains
 

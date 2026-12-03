@@ -21,6 +21,7 @@ import (
 	"github.com/jshufro/remote-signer-dirk-interop/pkg/typeconv"
 
 	"github.com/attestantio/go-eth2-client/spec/gloas"
+	"github.com/attestantio/go-eth2-client/spec/phase0"
 	"github.com/herumi/bls-eth-go-binary/bls"
 	e2t "github.com/wealdtech/go-eth2-types/v2"
 	e2wd "github.com/wealdtech/go-eth2-wallet-dirk"
@@ -31,7 +32,10 @@ type DirkSigner struct {
 	EnableDirkMetrics  bool                // If true, Dirk registers metrics with the Prometheus registry
 	GenesisForkVersion domains.ForkVersion // Genesis fork version must be configured for validator_registration and builder_request_auth
 	SlotsPerEpoch      uint64              // Used to compute the epoch for fork version selection. Defaults to DefaultSlotsPerEpoch if zero.
-	RootCA             *x509.CertPool
+	// StrictSigningRoot rejects (400) requests whose optional signingRoot doesn't match the
+	// computed signing root. When false, mismatches are only logged.
+	StrictSigningRoot bool
+	RootCA            *x509.CertPool
 
 	// AccountRefreshInterval is how often the pubkey→account cache is refreshed from Dirk.
 	// Defaults to DefaultAccountRefreshInterval if zero.
@@ -232,7 +236,12 @@ func (d *DirkSigner) sign(
 	account e2wt.AccountProtectingSigner,
 	htr [32]byte,
 	domain domains.Domain,
+	requestSigningRoot string,
 ) ([96]byte, error) {
+	if err := d.checkSigningRoot(requestSigningRoot, htr, domain); err != nil {
+		return [96]byte{}, err
+	}
+
 	signature, err := account.SignGeneric(ctx, htr[:], domain[:])
 	if err != nil {
 		return d.returnUnexpectedFailure("failed to sign generic", err)
@@ -246,13 +255,57 @@ func (d *DirkSigner) signHashRoot(
 	account e2wt.AccountProtectingSigner,
 	htr typeconv.HashRoot,
 	domain domains.Domain,
+	requestSigningRoot string,
 ) ([96]byte, error) {
 	htrResult, err := htr.HashTreeRoot()
 	if err != nil {
 		return d.returnUnexpectedFailure("failed to compute hash tree root", err)
 	}
 
-	return d.sign(ctx, account, htrResult, domain)
+	return d.sign(ctx, account, htrResult, domain, requestSigningRoot)
+}
+
+// checkSigningRoot compares the optional signingRoot supplied in a request with the
+// signing root computed from the request's data. A mismatch (or an unparseable
+// signingRoot) is logged as a warning, and is rejected with a 400 if StrictSigningRoot is set.
+// An empty signingRoot is not checked.
+func (d *DirkSigner) checkSigningRoot(requestSigningRoot string, objectRoot [32]byte, domain domains.Domain) error {
+	if requestSigningRoot == "" {
+		return nil
+	}
+
+	computed, err := (&phase0.SigningData{ObjectRoot: objectRoot, Domain: phase0.Domain(domain)}).HashTreeRoot()
+	if err != nil {
+		d.Log().Warn("failed to compute signing root", "error", err)
+		return errors.InternalServerError()
+	}
+	computedStr := typeconv.EncodeHex(computed[:])
+
+	provided, err := typeconv.DecodeHexWithLength(requestSigningRoot, 32)
+	if err != nil {
+		d.Log().Warn("request signingRoot is not a valid 32-byte hex string",
+			"request_signing_root", requestSigningRoot,
+			"computed_signing_root", computedStr,
+			"strict", d.StrictSigningRoot,
+			"error", err)
+		if d.StrictSigningRoot {
+			return errors.BadRequest("invalid signingRoot: %w", err)
+		}
+		return nil
+	}
+
+	if [32]byte(provided) == computed {
+		return nil
+	}
+
+	d.Log().Warn("request signingRoot does not match computed signing root",
+		"request_signing_root", requestSigningRoot,
+		"computed_signing_root", computedStr,
+		"strict", d.StrictSigningRoot)
+	if d.StrictSigningRoot {
+		return errors.BadRequest("signingRoot mismatch: request has %s, computed %s", requestSigningRoot, computedStr)
+	}
+	return nil
 }
 
 func (d *DirkSigner) returnUnexpectedFailure(msg string, err error) ([96]byte, error) {
@@ -279,7 +332,7 @@ func (d *DirkSigner) AggregationSlotSigning(
 
 	domain := forkInfo.WithDomainType(domains.DomainSelectionProof).Domain(epoch)
 
-	return d.sign(ctx, account, hashTreeRoot, domain)
+	return d.sign(ctx, account, hashTreeRoot, domain, obj.SigningRoot)
 }
 
 func (d *DirkSigner) AggregateAndProofSigningV2(
@@ -341,7 +394,7 @@ func (d *DirkSigner) AggregateAndProofSigningV2(
 
 	domain := forkInfo.WithDomainType(domains.DomainAggregateAndProof).Domain(epoch)
 
-	return d.signHashRoot(ctx, account, htr, domain)
+	return d.signHashRoot(ctx, account, htr, domain, obj.SigningRoot)
 }
 
 func (d *DirkSigner) AttestationSigning(
@@ -353,6 +406,15 @@ func (d *DirkSigner) AttestationSigning(
 	attestation := obj.Attestation
 	epoch := d.epochAtSlot(uint64(attestation.Slot))
 	domain := forkInfo.WithDomainType(domains.DomainBeaconAttester).Domain(epoch)
+
+	attestationRoot, err := attestation.HashTreeRoot()
+	if err != nil {
+		return d.returnUnexpectedFailure("failed to compute attestation data root", err)
+	}
+	if err := d.checkSigningRoot(obj.SigningRoot, attestationRoot, domain); err != nil {
+		return [96]byte{}, err
+	}
+
 	signature, err := account.SignBeaconAttestation(
 		ctx,
 		uint64(attestation.Slot),
@@ -464,6 +526,15 @@ func (d *DirkSigner) BeaconBlockSigning(
 
 	epoch := d.epochAtSlot(uint64(header.Slot))
 	domain := forkInfo.WithDomainType(domains.DomainBeaconProposer).Domain(epoch)
+
+	headerRoot, err := header.HashTreeRoot()
+	if err != nil {
+		return d.returnUnexpectedFailure("failed to compute block header root", err)
+	}
+	if err := d.checkSigningRoot(obj.SigningRoot, headerRoot, domain); err != nil {
+		return [96]byte{}, err
+	}
+
 	signature, err := account.SignBeaconProposal(
 		ctx,
 		uint64(header.Slot),
@@ -497,7 +568,7 @@ func (d *DirkSigner) DepositSigning(
 
 	domain := domains.DepositDomain(genesisForkVersion)
 
-	return d.signHashRoot(ctx, account, deposit, domain)
+	return d.signHashRoot(ctx, account, deposit, domain, obj.SigningRoot)
 }
 
 func (d *DirkSigner) RandaoRevealSigning(
@@ -516,7 +587,7 @@ func (d *DirkSigner) RandaoRevealSigning(
 	hashTreeRoot := typeconv.Uint64ToHashTreeRoot(epoch)
 	domain := forkInfo.WithDomainType(domains.DomainRandao).Domain(epoch)
 
-	return d.sign(ctx, account, hashTreeRoot, domain)
+	return d.sign(ctx, account, hashTreeRoot, domain, obj.SigningRoot)
 }
 
 func (d *DirkSigner) VoluntaryExitSigning(
@@ -528,7 +599,7 @@ func (d *DirkSigner) VoluntaryExitSigning(
 	epoch := uint64(obj.VoluntaryExit.Epoch)
 	domain := forkInfo.WithDomainType(domains.DomainVoluntaryExit).Domain(epoch)
 
-	return d.signHashRoot(ctx, account, &obj.VoluntaryExit, domain)
+	return d.signHashRoot(ctx, account, &obj.VoluntaryExit, domain, obj.SigningRoot)
 }
 
 func (d *DirkSigner) SyncCommitteeMessageSigning(
@@ -557,7 +628,7 @@ func (d *DirkSigner) SyncCommitteeMessageSigning(
 
 	domain := forkInfo.WithDomainType(domains.DomainSyncCommittee).Domain(epoch)
 
-	return d.sign(ctx, account, htr, domain)
+	return d.sign(ctx, account, htr, domain, obj.SigningRoot)
 }
 
 func (d *DirkSigner) SyncCommitteeSelectionProofSigning(
@@ -569,7 +640,7 @@ func (d *DirkSigner) SyncCommitteeSelectionProofSigning(
 	epoch := d.epochAtSlot(uint64(obj.SyncAggregatorSelectionData.Slot))
 	domain := forkInfo.WithDomainType(domains.DomainSyncCommiteeSelectionProof).Domain(epoch)
 
-	return d.signHashRoot(ctx, account, &obj.SyncAggregatorSelectionData, domain)
+	return d.signHashRoot(ctx, account, &obj.SyncAggregatorSelectionData, domain, obj.SigningRoot)
 }
 
 func (d *DirkSigner) SyncCommitteeContributionAndProofSigning(
@@ -581,7 +652,7 @@ func (d *DirkSigner) SyncCommitteeContributionAndProofSigning(
 	epoch := d.epochAtSlot(uint64(obj.ContributionAndProof.Contribution.Slot))
 	domain := forkInfo.WithDomainType(domains.DomainSyncContributionAndProof).Domain(epoch)
 
-	return d.signHashRoot(ctx, account, &obj.ContributionAndProof, domain)
+	return d.signHashRoot(ctx, account, &obj.ContributionAndProof, domain, obj.SigningRoot)
 }
 
 func (d *DirkSigner) ValidatorRegistrationSigning(
@@ -591,7 +662,7 @@ func (d *DirkSigner) ValidatorRegistrationSigning(
 ) ([96]byte, error) {
 	domain := domains.ValidatorRegistrationDomain(d.GenesisForkVersion)
 
-	return d.signHashRoot(ctx, account, &obj.ValidatorRegistration, domain)
+	return d.signHashRoot(ctx, account, &obj.ValidatorRegistration, domain, obj.SigningRoot)
 }
 
 func (d *DirkSigner) ExecutionPayloadBidSigning(
@@ -613,7 +684,7 @@ func (d *DirkSigner) ExecutionPayloadBidSigning(
 		}
 		epoch := d.epochAtSlot(uint64(req.Data.Slot))
 		domain := forkInfo.WithDomainType(domains.DomainBeaconBuilder).Domain(epoch)
-		return d.signHashRoot(ctx, account, &req.Data, domain)
+		return d.signHashRoot(ctx, account, &req.Data, domain, obj.SigningRoot)
 	default:
 		d.Log().Warn("unknown execution payload bid type", "discriminator", discriminator)
 		return [96]byte{}, errors.BadRequest("unknown execution payload bid type: %s", discriminator)
@@ -645,7 +716,7 @@ func (d *DirkSigner) ExecutionPayloadEnvelopeSigning(
 		}
 		epoch := d.epochAtSlot(req.Data.Payload.SlotNumber)
 		domain := forkInfo.WithDomainType(domains.DomainBeaconBuilder).Domain(epoch)
-		return d.signHashRoot(ctx, account, &req.Data, domain)
+		return d.signHashRoot(ctx, account, &req.Data, domain, obj.SigningRoot)
 	default:
 		d.Log().Warn("unknown execution payload envelope type", "discriminator", discriminator)
 		return [96]byte{}, errors.BadRequest("unknown execution payload envelope type: %s", discriminator)
@@ -671,7 +742,7 @@ func (d *DirkSigner) PayloadAttestationMessageSigning(
 		}
 		epoch := d.epochAtSlot(uint64(req.Data.Slot))
 		domain := forkInfo.WithDomainType(domains.DomainPTCAttester).Domain(epoch)
-		return d.signHashRoot(ctx, account, &req.Data, domain)
+		return d.signHashRoot(ctx, account, &req.Data, domain, obj.SigningRoot)
 	default:
 		d.Log().Warn("unknown payload attestation message type", "discriminator", discriminator)
 		return [96]byte{}, errors.BadRequest("unknown payload attestation message type: %s", discriminator)
@@ -697,7 +768,7 @@ func (d *DirkSigner) ProposerPreferencesSigning(
 		}
 		epoch := d.epochAtSlot(uint64(req.Data.ProposalSlot))
 		domain := forkInfo.WithDomainType(domains.DomainProposerPreferences).Domain(epoch)
-		return d.signHashRoot(ctx, account, &req.Data, domain)
+		return d.signHashRoot(ctx, account, &req.Data, domain, obj.SigningRoot)
 	default:
 		d.Log().Warn("unknown proposer preferences type", "discriminator", discriminator)
 		return [96]byte{}, errors.BadRequest("unknown proposer preferences type: %s", discriminator)
@@ -724,7 +795,7 @@ func (d *DirkSigner) BuilderRequestAuthSigning(
 			return [96]byte{}, errors.BadRequest("builder request auth data must not be empty")
 		}
 		domain := domains.BuilderRequestAuthDomain(d.GenesisForkVersion)
-		return d.signHashRoot(ctx, account, &req.Data, domain)
+		return d.signHashRoot(ctx, account, &req.Data, domain, obj.SigningRoot)
 	default:
 		d.Log().Warn("unknown builder request auth type", "discriminator", discriminator)
 		return [96]byte{}, errors.BadRequest("unknown builder request auth type: %s", discriminator)
