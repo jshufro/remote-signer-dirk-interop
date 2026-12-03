@@ -11,7 +11,6 @@ import (
 	"testing"
 
 	"github.com/attestantio/go-eth2-client/spec/phase0"
-	ssz "github.com/ferranbt/fastssz"
 	e2t "github.com/wealdtech/go-eth2-types/v2"
 	e2wd "github.com/wealdtech/go-eth2-wallet-dirk"
 
@@ -21,6 +20,7 @@ import (
 	"github.com/jshufro/remote-signer-dirk-interop/pkg/errors"
 	"github.com/jshufro/remote-signer-dirk-interop/pkg/fork"
 	tlstest "github.com/jshufro/remote-signer-dirk-interop/pkg/tls/test"
+	"github.com/jshufro/remote-signer-dirk-interop/pkg/typeconv"
 )
 
 // Most of the coverage is in end-to-end tests,
@@ -159,7 +159,7 @@ func (f *fakeDirkAccount) SignGeneric(ctx context.Context, message []byte, domai
 	return nil, nil
 }
 
-var _ ssz.HashRoot = (*erroringHashRoot)(nil)
+var _ typeconv.HashRoot = (*erroringHashRoot)(nil)
 
 type erroringHashRoot struct {
 	shouldError bool
@@ -172,20 +172,12 @@ func (e *erroringHashRoot) HashTreeRoot() ([32]byte, error) {
 	return [32]byte{}, nil
 }
 
-func (e *erroringHashRoot) GetTree() (*ssz.Node, error) {
-	return nil, nil
-}
-
-func (e *erroringHashRoot) HashTreeRootWith(hh ssz.HashWalker) error {
-	return nil
-}
-
 func TestErroringHashRoot(t *testing.T) {
 	logBuf := bytes.Buffer{}
 	dirk := DirkSigner{
 		logger: slog.New(slog.NewTextHandler(&logBuf, &slog.HandlerOptions{})),
 	}
-	_, err := dirk.signHashRoot(t.Context(), nil, &erroringHashRoot{shouldError: true}, validForkInfo.WithDomainType(domains.DomainSelectionProof).Domain(0))
+	_, err := dirk.signHashRoot(t.Context(), nil, &erroringHashRoot{shouldError: true}, validForkInfo.WithDomainType(domains.DomainSelectionProof).Domain(0), "")
 	if err == nil {
 		t.Fatalf("expected error, got %v", err)
 	}
@@ -210,7 +202,7 @@ func TestSignGenericError(t *testing.T) {
 	}
 	fakeAccount := fakeDirkAccount{shouldError: true}
 	dirk.dirk = &fakeDirk{accounts: []fakeDirkAccount{fakeAccount}}
-	_, err := dirk.sign(t.Context(), &fakeAccount, [32]byte{}, validForkInfo.WithDomainType(domains.DomainSelectionProof).Domain(0))
+	_, err := dirk.sign(t.Context(), &fakeAccount, [32]byte{}, validForkInfo.WithDomainType(domains.DomainSelectionProof).Domain(0), "")
 	if err == nil {
 		t.Fatalf("expected error, got %v", err)
 	}
@@ -659,5 +651,30 @@ func TestSyncCommitteeMessageSigningError(t *testing.T) {
 	}
 	if !strings.Contains(err.Error(), "beacon block root is not 32 bytes") {
 		t.Fatalf("expected error `beacon block root is not 32 bytes`, got `%v`", err)
+	}
+}
+
+func TestEpochAtSlot(t *testing.T) {
+	for _, tc := range []struct {
+		slotsPerEpoch uint64
+		slot          uint64
+		expected      uint64
+	}{
+		{0, 3200, 100}, // zero value falls back to DefaultSlotsPerEpoch
+		{32, 3200, 100},
+		{32, 3199, 99},
+		{8, 800, 100},
+		{8, 799, 99},
+	} {
+		d := DirkSigner{SlotsPerEpoch: tc.slotsPerEpoch}
+		if got := d.epochAtSlot(tc.slot); got != tc.expected {
+			t.Errorf("slotsPerEpoch=%d slot=%d: expected epoch %d, got %d", tc.slotsPerEpoch, tc.slot, tc.expected, got)
+		}
+	}
+
+	// With 8 slots per epoch, slot 800 is in epoch 100, so it must use the current fork version.
+	d := DirkSigner{SlotsPerEpoch: 8}
+	if got := validForkInfo.ForkVersion(d.epochAtSlot(800)); !bytes.Equal(got, validForkInfo.Fork.CurrentVersion) {
+		t.Errorf("expected current fork version %x, got %x", validForkInfo.Fork.CurrentVersion, got)
 	}
 }

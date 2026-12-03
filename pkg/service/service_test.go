@@ -80,6 +80,21 @@ func (f *fakeSigner) SyncCommitteeContributionAndProofSigning(context.Context, f
 func (f *fakeSigner) ValidatorRegistrationSigning(context.Context, fakeAccount, *api.ValidatorRegistrationSigning) ([96]byte, error) {
 	return [96]byte{}, errors.InternalServerError()
 }
+func (f *fakeSigner) ExecutionPayloadBidSigning(context.Context, fakeAccount, *api.ExecutionPayloadBidSigning, *fork.ForkInfo) ([96]byte, error) {
+	return [96]byte{}, errors.InternalServerError()
+}
+func (f *fakeSigner) ExecutionPayloadEnvelopeSigning(context.Context, fakeAccount, *api.ExecutionPayloadEnvelopeSigning, *fork.ForkInfo) ([96]byte, error) {
+	return [96]byte{}, errors.InternalServerError()
+}
+func (f *fakeSigner) PayloadAttestationMessageSigning(context.Context, fakeAccount, *api.PayloadAttestationMessageSigning, *fork.ForkInfo) ([96]byte, error) {
+	return [96]byte{}, errors.InternalServerError()
+}
+func (f *fakeSigner) ProposerPreferencesSigning(context.Context, fakeAccount, *api.ProposerPreferencesSigning, *fork.ForkInfo) ([96]byte, error) {
+	return [96]byte{}, errors.InternalServerError()
+}
+func (f *fakeSigner) BuilderRequestAuthSigning(context.Context, fakeAccount, *api.BuilderRequestAuthSigning) ([96]byte, error) {
+	return [96]byte{}, errors.InternalServerError()
+}
 
 func TestSIGN_Success(t *testing.T) {
 	fs := &fakeSigner{}

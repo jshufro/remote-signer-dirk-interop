@@ -3,6 +3,7 @@ default:
 	docker run --rm \
 		-v $(PWD)/key_config.yaml:/app/keys/key_config.yaml \
 		-v $(PWD)/config.yaml:/app/config.yaml \
+		-v $(PWD)/network.yaml:/app/network.yaml \
 		-p 9000:9000 \
 		consensys/web3signer:develop \
 		--config-file /app/config.yaml \
@@ -14,6 +15,7 @@ ci:
 		--name web3signer-parity \
 		-v $(PWD)/key_config.yaml:/app/keys/key_config.yaml \
 		-v $(PWD)/config.yaml:/app/config.yaml \
+		-v $(PWD)/network.yaml:/app/network.yaml \
 		-p 9000:9000 \
 		consensys/web3signer:develop \
 		--config-file /app/config.yaml \

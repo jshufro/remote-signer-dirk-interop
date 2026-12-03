@@ -86,6 +86,7 @@ jobs:
             --name web3signer-parity \
             -v "$PWD/key_config.yaml":/app/keys/key_config.yaml \
             -v "$PWD/config.yaml":/app/config.yaml \
+            -v "$PWD/network.yaml":/app/network.yaml \
             consensys/web3signer:develop \
             --config-file /app/config.yaml \
             eth2
