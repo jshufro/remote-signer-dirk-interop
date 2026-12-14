@@ -25,6 +25,11 @@ type Signer[AccountType any] interface {
 	SyncCommitteeSelectionProofSigning(context.Context, AccountType, *api.SyncCommitteeSelectionProofSigning, *fork.ForkInfo) ([96]byte, error)
 	SyncCommitteeContributionAndProofSigning(context.Context, AccountType, *api.SyncCommitteeContributionAndProofSigning, *fork.ForkInfo) ([96]byte, error)
 	ValidatorRegistrationSigning(context.Context, AccountType, *api.ValidatorRegistrationSigning) ([96]byte, error)
+	ExecutionPayloadBidSigning(context.Context, AccountType, *api.ExecutionPayloadBidSigning, *fork.ForkInfo) ([96]byte, error)
+	ExecutionPayloadEnvelopeSigning(context.Context, AccountType, *api.ExecutionPayloadEnvelopeSigning, *fork.ForkInfo) ([96]byte, error)
+	PayloadAttestationMessageSigning(context.Context, AccountType, *api.PayloadAttestationMessageSigning, *fork.ForkInfo) ([96]byte, error)
+	ProposerPreferencesSigning(context.Context, AccountType, *api.ProposerPreferencesSigning, *fork.ForkInfo) ([96]byte, error)
+	BuilderRequestAuthSigning(context.Context, AccountType, *api.BuilderRequestAuthSigning) ([96]byte, error)
 }
 
 // StringToSignableType converts a discriminator string to a signable type.
@@ -38,8 +43,18 @@ func StringToSignableType(discriminator string) (any, error) {
 		return &api.AttestationSigning{}, nil
 	case "BLOCK_V2":
 		return &api.BeaconBlockSigning{}, nil
+	case "BUILDER_REQUEST_AUTH":
+		return &api.BuilderRequestAuthSigning{}, nil
 	case "DEPOSIT":
 		return &api.DepositSigning{}, nil
+	case "EXECUTION_PAYLOAD_BID":
+		return &api.ExecutionPayloadBidSigning{}, nil
+	case "EXECUTION_PAYLOAD_ENVELOPE":
+		return &api.ExecutionPayloadEnvelopeSigning{}, nil
+	case "PAYLOAD_ATTESTATION_MESSAGE":
+		return &api.PayloadAttestationMessageSigning{}, nil
+	case "PROPOSER_PREFERENCES":
+		return &api.ProposerPreferencesSigning{}, nil
 	case "RANDAO_REVEAL":
 		return &api.RandaoRevealSigning{}, nil
 	case "SYNC_COMMITTEE_CONTRIBUTION_AND_PROOF":
@@ -78,6 +93,14 @@ func ForkInfoRequired(signable any) bool {
 		return true
 	case *api.SyncCommitteeContributionAndProofSigning:
 		return true
+	case *api.ExecutionPayloadBidSigning:
+		return true
+	case *api.ExecutionPayloadEnvelopeSigning:
+		return true
+	case *api.PayloadAttestationMessageSigning:
+		return true
+	case *api.ProposerPreferencesSigning:
+		return true
 	default:
 		return false
 	}
@@ -111,6 +134,16 @@ func Sign[AccountType any](ctx context.Context, signer Signer[AccountType], acco
 		return signer.SyncCommitteeContributionAndProofSigning(ctx, account, signable, forkInfo)
 	case *api.ValidatorRegistrationSigning:
 		return signer.ValidatorRegistrationSigning(ctx, account, signable)
+	case *api.ExecutionPayloadBidSigning:
+		return signer.ExecutionPayloadBidSigning(ctx, account, signable, forkInfo)
+	case *api.ExecutionPayloadEnvelopeSigning:
+		return signer.ExecutionPayloadEnvelopeSigning(ctx, account, signable, forkInfo)
+	case *api.PayloadAttestationMessageSigning:
+		return signer.PayloadAttestationMessageSigning(ctx, account, signable, forkInfo)
+	case *api.ProposerPreferencesSigning:
+		return signer.ProposerPreferencesSigning(ctx, account, signable, forkInfo)
+	case *api.BuilderRequestAuthSigning:
+		return signer.BuilderRequestAuthSigning(ctx, account, signable)
 	default:
 		return [96]byte{}, errors.InternalServerError()
 	}

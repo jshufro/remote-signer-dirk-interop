@@ -1,0 +1,21 @@
+{
+    "type": "PROPOSER_PREFERENCES",
+    "fork_info": {
+        "fork": {
+            "previous_version": "0x06000000",
+            "current_version": "0x07000000",
+            "epoch": "500000"
+        },
+        "genesis_validators_root": "0x4b363db94e286120d76eb905340fdd4e54bfe9f06bf33ff6cf5ad27f511bfe95"
+    },
+    "proposer_preferences": {
+        "version": "GLOAS",
+        "data": {
+            "dependent_root": "0x367cbd40ac7318427aadb97345a91fa2e965daf3158d7f1846f1306305f41bef",
+            "proposal_slot": "16000032",
+            "validator_index": "42",
+            "fee_recipient": "0x6fdfab408c56b6105a76eff5c0435d09fc6ed7a9",
+            "target_gas_limit": "60000000"
+        }
+    }
+}

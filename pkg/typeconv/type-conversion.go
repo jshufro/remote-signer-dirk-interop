@@ -8,7 +8,6 @@ import (
 	"strings"
 
 	"github.com/attestantio/go-eth2-client/spec/phase0"
-	ssz "github.com/ferranbt/fastssz"
 	"github.com/jshufro/remote-signer-dirk-interop/generated/api"
 	"github.com/jshufro/remote-signer-dirk-interop/pkg/domains"
 	e2t "github.com/wealdtech/go-eth2-types/v2"
@@ -77,7 +76,12 @@ func SignatureToBytes(signature e2t.Signature) ([96]byte, error) {
 	return out, nil
 }
 
-func DepositSigningToHashRoot(deposit *api.DepositSigning) (ssz.HashRoot, error) {
+// HashRoot is implemented by any SSZ container that can compute its hash tree root.
+type HashRoot interface {
+	HashTreeRoot() ([32]byte, error)
+}
+
+func DepositSigningToHashRoot(deposit *api.DepositSigning) (HashRoot, error) {
 
 	amount, err := DecodeGwei(deposit.Deposit.Amount)
 	if err != nil {

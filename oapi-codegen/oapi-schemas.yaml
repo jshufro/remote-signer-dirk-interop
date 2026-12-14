@@ -19,6 +19,13 @@ output-options:
     - "SyncAggregatorSelectionData"
     - "ContributionAndProof"
     - "ValidatorRegistration"
+    - "ExecutionPayloadBidGloas"
+    - "ExecutionPayloadEnvelopeGloas"
+    - "ExecutionPayloadGloas"
+    - "ExecutionRequestsGloas"
+    - "PayloadAttestationDataGloas"
+    - "ProposerPreferencesGloas"
+    - "BuilderRequestAuthGloas"
     # Deprecated schemas
     - "BlockSigning"
     - "AggregateAndProofSigning"

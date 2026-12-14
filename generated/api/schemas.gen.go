@@ -100,6 +100,21 @@ func (e AggregateAndProofRequestFuluVersion) Valid() bool {
 	}
 }
 
+// Defines values for AggregateAndProofRequestGloasVersion.
+const (
+	AggregateAndProofRequestGloasVersionGLOAS AggregateAndProofRequestGloasVersion = "GLOAS"
+)
+
+// Valid indicates whether the value is a known member of the AggregateAndProofRequestGloasVersion enum.
+func (e AggregateAndProofRequestGloasVersion) Valid() bool {
+	switch e {
+	case AggregateAndProofRequestGloasVersionGLOAS:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for AggregateAndProofRequestPhase0Version.
 const (
 	AggregateAndProofRequestPhase0VersionPHASE0 AggregateAndProofRequestPhase0Version = "PHASE0"
@@ -265,6 +280,21 @@ func (e BlockRequestFuluVersion) Valid() bool {
 	}
 }
 
+// Defines values for BlockRequestGloasVersion.
+const (
+	BlockRequestGloasVersionGLOAS BlockRequestGloasVersion = "GLOAS"
+)
+
+// Valid indicates whether the value is a known member of the BlockRequestGloasVersion enum.
+func (e BlockRequestGloasVersion) Valid() bool {
+	switch e {
+	case BlockRequestGloasVersionGLOAS:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for BlockRequestPhase0Version.
 const (
 	BlockRequestPhase0VersionPHASE0 BlockRequestPhase0Version = "PHASE0"
@@ -280,6 +310,36 @@ func (e BlockRequestPhase0Version) Valid() bool {
 	}
 }
 
+// Defines values for BuilderRequestAuthRequestGloasVersion.
+const (
+	BuilderRequestAuthRequestGloasVersionGLOAS BuilderRequestAuthRequestGloasVersion = "GLOAS"
+)
+
+// Valid indicates whether the value is a known member of the BuilderRequestAuthRequestGloasVersion enum.
+func (e BuilderRequestAuthRequestGloasVersion) Valid() bool {
+	switch e {
+	case BuilderRequestAuthRequestGloasVersionGLOAS:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for BuilderRequestAuthSigningType.
+const (
+	BUILDERREQUESTAUTH BuilderRequestAuthSigningType = "BUILDER_REQUEST_AUTH"
+)
+
+// Valid indicates whether the value is a known member of the BuilderRequestAuthSigningType enum.
+func (e BuilderRequestAuthSigningType) Valid() bool {
+	switch e {
+	case BUILDERREQUESTAUTH:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for DepositSigningType.
 const (
 	DEPOSIT DepositSigningType = "DEPOSIT"
@@ -289,6 +349,126 @@ const (
 func (e DepositSigningType) Valid() bool {
 	switch e {
 	case DEPOSIT:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ExecutionPayloadBidRequestGloasVersion.
+const (
+	ExecutionPayloadBidRequestGloasVersionGLOAS ExecutionPayloadBidRequestGloasVersion = "GLOAS"
+)
+
+// Valid indicates whether the value is a known member of the ExecutionPayloadBidRequestGloasVersion enum.
+func (e ExecutionPayloadBidRequestGloasVersion) Valid() bool {
+	switch e {
+	case ExecutionPayloadBidRequestGloasVersionGLOAS:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ExecutionPayloadBidSigningType.
+const (
+	EXECUTIONPAYLOADBID ExecutionPayloadBidSigningType = "EXECUTION_PAYLOAD_BID"
+)
+
+// Valid indicates whether the value is a known member of the ExecutionPayloadBidSigningType enum.
+func (e ExecutionPayloadBidSigningType) Valid() bool {
+	switch e {
+	case EXECUTIONPAYLOADBID:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ExecutionPayloadEnvelopeRequestGloasVersion.
+const (
+	ExecutionPayloadEnvelopeRequestGloasVersionGLOAS ExecutionPayloadEnvelopeRequestGloasVersion = "GLOAS"
+)
+
+// Valid indicates whether the value is a known member of the ExecutionPayloadEnvelopeRequestGloasVersion enum.
+func (e ExecutionPayloadEnvelopeRequestGloasVersion) Valid() bool {
+	switch e {
+	case ExecutionPayloadEnvelopeRequestGloasVersionGLOAS:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ExecutionPayloadEnvelopeSigningType.
+const (
+	EXECUTIONPAYLOADENVELOPE ExecutionPayloadEnvelopeSigningType = "EXECUTION_PAYLOAD_ENVELOPE"
+)
+
+// Valid indicates whether the value is a known member of the ExecutionPayloadEnvelopeSigningType enum.
+func (e ExecutionPayloadEnvelopeSigningType) Valid() bool {
+	switch e {
+	case EXECUTIONPAYLOADENVELOPE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PayloadAttestationMessageRequestGloasVersion.
+const (
+	PayloadAttestationMessageRequestGloasVersionGLOAS PayloadAttestationMessageRequestGloasVersion = "GLOAS"
+)
+
+// Valid indicates whether the value is a known member of the PayloadAttestationMessageRequestGloasVersion enum.
+func (e PayloadAttestationMessageRequestGloasVersion) Valid() bool {
+	switch e {
+	case PayloadAttestationMessageRequestGloasVersionGLOAS:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PayloadAttestationMessageSigningType.
+const (
+	PAYLOADATTESTATIONMESSAGE PayloadAttestationMessageSigningType = "PAYLOAD_ATTESTATION_MESSAGE"
+)
+
+// Valid indicates whether the value is a known member of the PayloadAttestationMessageSigningType enum.
+func (e PayloadAttestationMessageSigningType) Valid() bool {
+	switch e {
+	case PAYLOADATTESTATIONMESSAGE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ProposerPreferencesRequestGloasVersion.
+const (
+	GLOAS ProposerPreferencesRequestGloasVersion = "GLOAS"
+)
+
+// Valid indicates whether the value is a known member of the ProposerPreferencesRequestGloasVersion enum.
+func (e ProposerPreferencesRequestGloasVersion) Valid() bool {
+	switch e {
+	case GLOAS:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ProposerPreferencesSigningType.
+const (
+	PROPOSERPREFERENCES ProposerPreferencesSigningType = "PROPOSER_PREFERENCES"
+)
+
+// Valid indicates whether the value is a known member of the ProposerPreferencesSigningType enum.
+func (e ProposerPreferencesSigningType) Valid() bool {
+	switch e {
+	case PROPOSERPREFERENCES:
 		return true
 	default:
 		return false
@@ -460,6 +640,17 @@ type AggregateAndProofRequestFulu struct {
 
 // AggregateAndProofRequestFuluVersion version to identify AggregateAndProof request type.
 type AggregateAndProofRequestFuluVersion string
+
+// AggregateAndProofRequestGloas defines model for AggregateAndProofRequestGloas.
+type AggregateAndProofRequestGloas struct {
+	Data AggregateAndProofElectra `json:"data"`
+
+	// Version version to identify AggregateAndProof request type.
+	Version AggregateAndProofRequestGloasVersion `json:"version"`
+}
+
+// AggregateAndProofRequestGloasVersion version to identify AggregateAndProof request type.
+type AggregateAndProofRequestGloasVersion string
 
 // AggregateAndProofRequestPhase0 defines model for AggregateAndProofRequestPhase0.
 type AggregateAndProofRequestPhase0 struct {
@@ -676,6 +867,17 @@ type BlockRequestFulu struct {
 // BlockRequestFuluVersion version to identify block request type.
 type BlockRequestFuluVersion string
 
+// BlockRequestGloas defines model for BlockRequestGloas.
+type BlockRequestGloas struct {
+	BlockHeader BeaconBlockHeader `json:"block_header"`
+
+	// Version version to identify block request type.
+	Version BlockRequestGloasVersion `json:"version"`
+}
+
+// BlockRequestGloasVersion version to identify block request type.
+type BlockRequestGloasVersion string
+
 // BlockRequestPhase0 defines model for BlockRequestPhase0.
 type BlockRequestPhase0 struct {
 	Block BeaconBlock `json:"block"`
@@ -686,6 +888,47 @@ type BlockRequestPhase0 struct {
 
 // BlockRequestPhase0Version version to identify block request type.
 type BlockRequestPhase0Version string
+
+// BuilderRequestAuthRequest defines model for BuilderRequestAuthRequest.
+type BuilderRequestAuthRequest struct {
+	BuilderRequestAuth BuilderRequestAuthRequest_BuilderRequestAuth `json:"builder_request_auth"`
+}
+
+// BuilderRequestAuthRequest_BuilderRequestAuth defines model for BuilderRequestAuthRequest.BuilderRequestAuth.
+type BuilderRequestAuthRequest_BuilderRequestAuth struct {
+	union json.RawMessage
+}
+
+// BuilderRequestAuthRequestGloas defines model for BuilderRequestAuthRequestGloas.
+type BuilderRequestAuthRequestGloas struct {
+	// Data Proposer-signed, out-of-protocol builder-API authentication message (builder-specs, Gloas), used to authenticate per-request builder-API calls (e.g. getExecutionPayloadBid, submitBuilderPreferences). Signed with DOMAIN_BUILDER_REQUEST_AUTH (0x0B000001) computed from the genesis fork version and a zero genesis_validators_root (no fork_info required), not the proposer's current fork.
+	Data BuilderRequestAuthGloas `json:"data"`
+
+	// Version version to identify BuilderRequestAuth request type.
+	Version BuilderRequestAuthRequestGloasVersion `json:"version"`
+}
+
+// BuilderRequestAuthRequestGloasVersion version to identify BuilderRequestAuth request type.
+type BuilderRequestAuthRequestGloasVersion string
+
+// BuilderRequestAuthSigning defines model for BuilderRequestAuthSigning.
+type BuilderRequestAuthSigning struct {
+	BuilderRequestAuth BuilderRequestAuthSigning_BuilderRequestAuth `json:"builder_request_auth"`
+
+	// SigningRoot signing root for optional verification if field present
+	SigningRoot string `json:"signingRoot,omitempty"`
+
+	// Type Signing Request type
+	Type BuilderRequestAuthSigningType `json:"type"`
+}
+
+// BuilderRequestAuthSigning_BuilderRequestAuth defines model for BuilderRequestAuthSigning.BuilderRequestAuth.
+type BuilderRequestAuthSigning_BuilderRequestAuth struct {
+	union json.RawMessage
+}
+
+// BuilderRequestAuthSigningType Signing Request type
+type BuilderRequestAuthSigningType string
 
 // Deposit defines model for Deposit.
 type Deposit struct {
@@ -729,6 +972,100 @@ type Eth1Data struct {
 	DepositRoot  string `json:"deposit_root,omitempty"`
 }
 
+// ExecutionPayloadBidRequest defines model for ExecutionPayloadBidRequest.
+type ExecutionPayloadBidRequest struct {
+	ExecutionPayloadBid ExecutionPayloadBidRequest_ExecutionPayloadBid `json:"execution_payload_bid"`
+}
+
+// ExecutionPayloadBidRequest_ExecutionPayloadBid defines model for ExecutionPayloadBidRequest.ExecutionPayloadBid.
+type ExecutionPayloadBidRequest_ExecutionPayloadBid struct {
+	union json.RawMessage
+}
+
+// ExecutionPayloadBidRequestGloas defines model for ExecutionPayloadBidRequestGloas.
+type ExecutionPayloadBidRequestGloas struct {
+	// Data SSZ container signed by a builder using DOMAIN_BEACON_BUILDER (0x0B000000) in Gloas for proposing an execution payload bid.
+	Data ExecutionPayloadBidGloas `json:"data"`
+
+	// Version version to identify ExecutionPayloadBid request type.
+	Version ExecutionPayloadBidRequestGloasVersion `json:"version"`
+}
+
+// ExecutionPayloadBidRequestGloasVersion version to identify ExecutionPayloadBid request type.
+type ExecutionPayloadBidRequestGloasVersion string
+
+// ExecutionPayloadBidSigning defines model for ExecutionPayloadBidSigning.
+type ExecutionPayloadBidSigning struct {
+	ExecutionPayloadBid ExecutionPayloadBidSigning_ExecutionPayloadBid `json:"execution_payload_bid"`
+	ForkInfo            struct {
+		Fork Fork `json:"fork"`
+
+		// GenesisValidatorsRoot Genesis Validators Root in hex string format.
+		GenesisValidatorsRoot string `json:"genesis_validators_root"`
+	} `json:"fork_info"`
+
+	// SigningRoot signing root for optional verification if field present
+	SigningRoot string `json:"signingRoot,omitempty"`
+
+	// Type Signing Request type
+	Type ExecutionPayloadBidSigningType `json:"type"`
+}
+
+// ExecutionPayloadBidSigning_ExecutionPayloadBid defines model for ExecutionPayloadBidSigning.ExecutionPayloadBid.
+type ExecutionPayloadBidSigning_ExecutionPayloadBid struct {
+	union json.RawMessage
+}
+
+// ExecutionPayloadBidSigningType Signing Request type
+type ExecutionPayloadBidSigningType string
+
+// ExecutionPayloadEnvelopeRequest defines model for ExecutionPayloadEnvelopeRequest.
+type ExecutionPayloadEnvelopeRequest struct {
+	ExecutionPayloadEnvelope ExecutionPayloadEnvelopeRequest_ExecutionPayloadEnvelope `json:"execution_payload_envelope"`
+}
+
+// ExecutionPayloadEnvelopeRequest_ExecutionPayloadEnvelope defines model for ExecutionPayloadEnvelopeRequest.ExecutionPayloadEnvelope.
+type ExecutionPayloadEnvelopeRequest_ExecutionPayloadEnvelope struct {
+	union json.RawMessage
+}
+
+// ExecutionPayloadEnvelopeRequestGloas defines model for ExecutionPayloadEnvelopeRequestGloas.
+type ExecutionPayloadEnvelopeRequestGloas struct {
+	// Data SSZ container signed by a builder, or by a proposer for self-builds, using DOMAIN_BEACON_BUILDER (0x0B000000) in Gloas when revealing the actual execution payload.
+	Data ExecutionPayloadEnvelopeGloas `json:"data"`
+
+	// Version version to identify ExecutionPayloadEnvelope request type.
+	Version ExecutionPayloadEnvelopeRequestGloasVersion `json:"version"`
+}
+
+// ExecutionPayloadEnvelopeRequestGloasVersion version to identify ExecutionPayloadEnvelope request type.
+type ExecutionPayloadEnvelopeRequestGloasVersion string
+
+// ExecutionPayloadEnvelopeSigning defines model for ExecutionPayloadEnvelopeSigning.
+type ExecutionPayloadEnvelopeSigning struct {
+	ExecutionPayloadEnvelope ExecutionPayloadEnvelopeSigning_ExecutionPayloadEnvelope `json:"execution_payload_envelope"`
+	ForkInfo                 struct {
+		Fork Fork `json:"fork"`
+
+		// GenesisValidatorsRoot Genesis Validators Root in hex string format.
+		GenesisValidatorsRoot string `json:"genesis_validators_root"`
+	} `json:"fork_info"`
+
+	// SigningRoot signing root for optional verification if field present
+	SigningRoot string `json:"signingRoot,omitempty"`
+
+	// Type Signing Request type
+	Type ExecutionPayloadEnvelopeSigningType `json:"type"`
+}
+
+// ExecutionPayloadEnvelopeSigning_ExecutionPayloadEnvelope defines model for ExecutionPayloadEnvelopeSigning.ExecutionPayloadEnvelope.
+type ExecutionPayloadEnvelopeSigning_ExecutionPayloadEnvelope struct {
+	union json.RawMessage
+}
+
+// ExecutionPayloadEnvelopeSigningType Signing Request type
+type ExecutionPayloadEnvelopeSigningType string
+
 // Fork defines model for Fork.
 type Fork struct {
 	// CurrentVersion Current version of fork
@@ -747,6 +1084,100 @@ type IndexedAttestation struct {
 	Data             AttestationData `json:"data,omitempty"`
 	Signature        string          `json:"signature,omitempty"`
 }
+
+// PayloadAttestationMessageRequest defines model for PayloadAttestationMessageRequest.
+type PayloadAttestationMessageRequest struct {
+	PayloadAttestationMessage PayloadAttestationMessageRequest_PayloadAttestationMessage `json:"payload_attestation_message"`
+}
+
+// PayloadAttestationMessageRequest_PayloadAttestationMessage defines model for PayloadAttestationMessageRequest.PayloadAttestationMessage.
+type PayloadAttestationMessageRequest_PayloadAttestationMessage struct {
+	union json.RawMessage
+}
+
+// PayloadAttestationMessageRequestGloas defines model for PayloadAttestationMessageRequestGloas.
+type PayloadAttestationMessageRequestGloas struct {
+	// Data The data component of a PayloadAttestationMessage, signed by a PTC validator using DOMAIN_PTC_ATTESTER (0x0C000000).
+	Data PayloadAttestationDataGloas `json:"data"`
+
+	// Version version to identify PayloadAttestationMessage request type.
+	Version PayloadAttestationMessageRequestGloasVersion `json:"version"`
+}
+
+// PayloadAttestationMessageRequestGloasVersion version to identify PayloadAttestationMessage request type.
+type PayloadAttestationMessageRequestGloasVersion string
+
+// PayloadAttestationMessageSigning defines model for PayloadAttestationMessageSigning.
+type PayloadAttestationMessageSigning struct {
+	ForkInfo struct {
+		Fork Fork `json:"fork"`
+
+		// GenesisValidatorsRoot Genesis Validators Root in hex string format.
+		GenesisValidatorsRoot string `json:"genesis_validators_root"`
+	} `json:"fork_info"`
+	PayloadAttestationMessage PayloadAttestationMessageSigning_PayloadAttestationMessage `json:"payload_attestation_message"`
+
+	// SigningRoot signing root for optional verification if field present
+	SigningRoot string `json:"signingRoot,omitempty"`
+
+	// Type Signing Request type
+	Type PayloadAttestationMessageSigningType `json:"type"`
+}
+
+// PayloadAttestationMessageSigning_PayloadAttestationMessage defines model for PayloadAttestationMessageSigning.PayloadAttestationMessage.
+type PayloadAttestationMessageSigning_PayloadAttestationMessage struct {
+	union json.RawMessage
+}
+
+// PayloadAttestationMessageSigningType Signing Request type
+type PayloadAttestationMessageSigningType string
+
+// ProposerPreferencesRequest defines model for ProposerPreferencesRequest.
+type ProposerPreferencesRequest struct {
+	ProposerPreferences ProposerPreferencesRequest_ProposerPreferences `json:"proposer_preferences"`
+}
+
+// ProposerPreferencesRequest_ProposerPreferences defines model for ProposerPreferencesRequest.ProposerPreferences.
+type ProposerPreferencesRequest_ProposerPreferences struct {
+	union json.RawMessage
+}
+
+// ProposerPreferencesRequestGloas defines model for ProposerPreferencesRequestGloas.
+type ProposerPreferencesRequestGloas struct {
+	// Data Container signed by a proposer using DOMAIN_PROPOSER_PREFERENCES (0x0D000000) to advertise their preferences (fee_recipient, target_gas_limit) for an upcoming proposal slot.
+	Data ProposerPreferencesGloas `json:"data"`
+
+	// Version version to identify ProposerPreferences request type.
+	Version ProposerPreferencesRequestGloasVersion `json:"version"`
+}
+
+// ProposerPreferencesRequestGloasVersion version to identify ProposerPreferences request type.
+type ProposerPreferencesRequestGloasVersion string
+
+// ProposerPreferencesSigning defines model for ProposerPreferencesSigning.
+type ProposerPreferencesSigning struct {
+	ForkInfo struct {
+		Fork Fork `json:"fork"`
+
+		// GenesisValidatorsRoot Genesis Validators Root in hex string format.
+		GenesisValidatorsRoot string `json:"genesis_validators_root"`
+	} `json:"fork_info"`
+	ProposerPreferences ProposerPreferencesSigning_ProposerPreferences `json:"proposer_preferences"`
+
+	// SigningRoot signing root for optional verification if field present
+	SigningRoot string `json:"signingRoot,omitempty"`
+
+	// Type Signing Request type
+	Type ProposerPreferencesSigningType `json:"type"`
+}
+
+// ProposerPreferencesSigning_ProposerPreferences defines model for ProposerPreferencesSigning.ProposerPreferences.
+type ProposerPreferencesSigning_ProposerPreferences struct {
+	union json.RawMessage
+}
+
+// ProposerPreferencesSigningType Signing Request type
+type ProposerPreferencesSigningType string
 
 // ProposerSlashing defines model for ProposerSlashing.
 type ProposerSlashing struct {
@@ -1115,6 +1546,34 @@ func (t *AggregateAndProofRequest_AggregateAndProof) MergeAggregateAndProofReque
 	return err
 }
 
+// AsAggregateAndProofRequestGloas returns the union data inside the AggregateAndProofRequest_AggregateAndProof as a AggregateAndProofRequestGloas
+func (t AggregateAndProofRequest_AggregateAndProof) AsAggregateAndProofRequestGloas() (AggregateAndProofRequestGloas, error) {
+	var body AggregateAndProofRequestGloas
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAggregateAndProofRequestGloas overwrites any union data inside the AggregateAndProofRequest_AggregateAndProof as the provided AggregateAndProofRequestGloas
+func (t *AggregateAndProofRequest_AggregateAndProof) FromAggregateAndProofRequestGloas(v AggregateAndProofRequestGloas) error {
+	v.Version = "GLOAS"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeAggregateAndProofRequestGloas performs a merge with any union data inside the AggregateAndProofRequest_AggregateAndProof, using the provided AggregateAndProofRequestGloas
+func (t *AggregateAndProofRequest_AggregateAndProof) MergeAggregateAndProofRequestGloas(v AggregateAndProofRequestGloas) error {
+	v.Version = "GLOAS"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
 func (t AggregateAndProofRequest_AggregateAndProof) Discriminator() (string, error) {
 	var discriminator struct {
 		Discriminator string `json:"version"`
@@ -1141,6 +1600,8 @@ func (t AggregateAndProofRequest_AggregateAndProof) ValueByDiscriminator() (inte
 		return t.AsAggregateAndProofRequestElectra()
 	case "FULU":
 		return t.AsAggregateAndProofRequestFulu()
+	case "GLOAS":
+		return t.AsAggregateAndProofRequestGloas()
 	case "PHASE0":
 		return t.AsAggregateAndProofRequestPhase0()
 	default:
@@ -1354,6 +1815,34 @@ func (t *AggregateAndProofSigningV2_AggregateAndProof) MergeAggregateAndProofReq
 	return err
 }
 
+// AsAggregateAndProofRequestGloas returns the union data inside the AggregateAndProofSigningV2_AggregateAndProof as a AggregateAndProofRequestGloas
+func (t AggregateAndProofSigningV2_AggregateAndProof) AsAggregateAndProofRequestGloas() (AggregateAndProofRequestGloas, error) {
+	var body AggregateAndProofRequestGloas
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAggregateAndProofRequestGloas overwrites any union data inside the AggregateAndProofSigningV2_AggregateAndProof as the provided AggregateAndProofRequestGloas
+func (t *AggregateAndProofSigningV2_AggregateAndProof) FromAggregateAndProofRequestGloas(v AggregateAndProofRequestGloas) error {
+	v.Version = "GLOAS"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeAggregateAndProofRequestGloas performs a merge with any union data inside the AggregateAndProofSigningV2_AggregateAndProof, using the provided AggregateAndProofRequestGloas
+func (t *AggregateAndProofSigningV2_AggregateAndProof) MergeAggregateAndProofRequestGloas(v AggregateAndProofRequestGloas) error {
+	v.Version = "GLOAS"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
 func (t AggregateAndProofSigningV2_AggregateAndProof) Discriminator() (string, error) {
 	var discriminator struct {
 		Discriminator string `json:"version"`
@@ -1380,6 +1869,8 @@ func (t AggregateAndProofSigningV2_AggregateAndProof) ValueByDiscriminator() (in
 		return t.AsAggregateAndProofRequestElectra()
 	case "FULU":
 		return t.AsAggregateAndProofRequestFulu()
+	case "GLOAS":
+		return t.AsAggregateAndProofRequestGloas()
 	case "PHASE0":
 		return t.AsAggregateAndProofRequestPhase0()
 	default:
@@ -1593,6 +2084,34 @@ func (t *BeaconBlockRequest_BeaconBlock) MergeBlockRequestFulu(v BlockRequestFul
 	return err
 }
 
+// AsBlockRequestGloas returns the union data inside the BeaconBlockRequest_BeaconBlock as a BlockRequestGloas
+func (t BeaconBlockRequest_BeaconBlock) AsBlockRequestGloas() (BlockRequestGloas, error) {
+	var body BlockRequestGloas
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromBlockRequestGloas overwrites any union data inside the BeaconBlockRequest_BeaconBlock as the provided BlockRequestGloas
+func (t *BeaconBlockRequest_BeaconBlock) FromBlockRequestGloas(v BlockRequestGloas) error {
+	v.Version = "GLOAS"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeBlockRequestGloas performs a merge with any union data inside the BeaconBlockRequest_BeaconBlock, using the provided BlockRequestGloas
+func (t *BeaconBlockRequest_BeaconBlock) MergeBlockRequestGloas(v BlockRequestGloas) error {
+	v.Version = "GLOAS"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
 func (t BeaconBlockRequest_BeaconBlock) Discriminator() (string, error) {
 	var discriminator struct {
 		Discriminator string `json:"version"`
@@ -1619,6 +2138,8 @@ func (t BeaconBlockRequest_BeaconBlock) ValueByDiscriminator() (interface{}, err
 		return t.AsBlockRequestElectra()
 	case "FULU":
 		return t.AsBlockRequestFulu()
+	case "GLOAS":
+		return t.AsBlockRequestGloas()
 	case "PHASE0":
 		return t.AsBlockRequestPhase0()
 	default:
@@ -1832,6 +2353,34 @@ func (t *BeaconBlockSigning_BeaconBlock) MergeBlockRequestFulu(v BlockRequestFul
 	return err
 }
 
+// AsBlockRequestGloas returns the union data inside the BeaconBlockSigning_BeaconBlock as a BlockRequestGloas
+func (t BeaconBlockSigning_BeaconBlock) AsBlockRequestGloas() (BlockRequestGloas, error) {
+	var body BlockRequestGloas
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromBlockRequestGloas overwrites any union data inside the BeaconBlockSigning_BeaconBlock as the provided BlockRequestGloas
+func (t *BeaconBlockSigning_BeaconBlock) FromBlockRequestGloas(v BlockRequestGloas) error {
+	v.Version = "GLOAS"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeBlockRequestGloas performs a merge with any union data inside the BeaconBlockSigning_BeaconBlock, using the provided BlockRequestGloas
+func (t *BeaconBlockSigning_BeaconBlock) MergeBlockRequestGloas(v BlockRequestGloas) error {
+	v.Version = "GLOAS"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
 func (t BeaconBlockSigning_BeaconBlock) Discriminator() (string, error) {
 	var discriminator struct {
 		Discriminator string `json:"version"`
@@ -1858,6 +2407,8 @@ func (t BeaconBlockSigning_BeaconBlock) ValueByDiscriminator() (interface{}, err
 		return t.AsBlockRequestElectra()
 	case "FULU":
 		return t.AsBlockRequestFulu()
+	case "GLOAS":
+		return t.AsBlockRequestGloas()
 	case "PHASE0":
 		return t.AsBlockRequestPhase0()
 	default:
@@ -1871,6 +2422,596 @@ func (t BeaconBlockSigning_BeaconBlock) MarshalJSON() ([]byte, error) {
 }
 
 func (t *BeaconBlockSigning_BeaconBlock) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsBuilderRequestAuthRequestGloas returns the union data inside the BuilderRequestAuthRequest_BuilderRequestAuth as a BuilderRequestAuthRequestGloas
+func (t BuilderRequestAuthRequest_BuilderRequestAuth) AsBuilderRequestAuthRequestGloas() (BuilderRequestAuthRequestGloas, error) {
+	var body BuilderRequestAuthRequestGloas
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromBuilderRequestAuthRequestGloas overwrites any union data inside the BuilderRequestAuthRequest_BuilderRequestAuth as the provided BuilderRequestAuthRequestGloas
+func (t *BuilderRequestAuthRequest_BuilderRequestAuth) FromBuilderRequestAuthRequestGloas(v BuilderRequestAuthRequestGloas) error {
+	v.Version = "GLOAS"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeBuilderRequestAuthRequestGloas performs a merge with any union data inside the BuilderRequestAuthRequest_BuilderRequestAuth, using the provided BuilderRequestAuthRequestGloas
+func (t *BuilderRequestAuthRequest_BuilderRequestAuth) MergeBuilderRequestAuthRequestGloas(v BuilderRequestAuthRequestGloas) error {
+	v.Version = "GLOAS"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t BuilderRequestAuthRequest_BuilderRequestAuth) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"version"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t BuilderRequestAuthRequest_BuilderRequestAuth) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "GLOAS":
+		return t.AsBuilderRequestAuthRequestGloas()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t BuilderRequestAuthRequest_BuilderRequestAuth) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *BuilderRequestAuthRequest_BuilderRequestAuth) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsBuilderRequestAuthRequestGloas returns the union data inside the BuilderRequestAuthSigning_BuilderRequestAuth as a BuilderRequestAuthRequestGloas
+func (t BuilderRequestAuthSigning_BuilderRequestAuth) AsBuilderRequestAuthRequestGloas() (BuilderRequestAuthRequestGloas, error) {
+	var body BuilderRequestAuthRequestGloas
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromBuilderRequestAuthRequestGloas overwrites any union data inside the BuilderRequestAuthSigning_BuilderRequestAuth as the provided BuilderRequestAuthRequestGloas
+func (t *BuilderRequestAuthSigning_BuilderRequestAuth) FromBuilderRequestAuthRequestGloas(v BuilderRequestAuthRequestGloas) error {
+	v.Version = "GLOAS"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeBuilderRequestAuthRequestGloas performs a merge with any union data inside the BuilderRequestAuthSigning_BuilderRequestAuth, using the provided BuilderRequestAuthRequestGloas
+func (t *BuilderRequestAuthSigning_BuilderRequestAuth) MergeBuilderRequestAuthRequestGloas(v BuilderRequestAuthRequestGloas) error {
+	v.Version = "GLOAS"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t BuilderRequestAuthSigning_BuilderRequestAuth) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"version"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t BuilderRequestAuthSigning_BuilderRequestAuth) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "GLOAS":
+		return t.AsBuilderRequestAuthRequestGloas()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t BuilderRequestAuthSigning_BuilderRequestAuth) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *BuilderRequestAuthSigning_BuilderRequestAuth) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsExecutionPayloadBidRequestGloas returns the union data inside the ExecutionPayloadBidRequest_ExecutionPayloadBid as a ExecutionPayloadBidRequestGloas
+func (t ExecutionPayloadBidRequest_ExecutionPayloadBid) AsExecutionPayloadBidRequestGloas() (ExecutionPayloadBidRequestGloas, error) {
+	var body ExecutionPayloadBidRequestGloas
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromExecutionPayloadBidRequestGloas overwrites any union data inside the ExecutionPayloadBidRequest_ExecutionPayloadBid as the provided ExecutionPayloadBidRequestGloas
+func (t *ExecutionPayloadBidRequest_ExecutionPayloadBid) FromExecutionPayloadBidRequestGloas(v ExecutionPayloadBidRequestGloas) error {
+	v.Version = "GLOAS"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeExecutionPayloadBidRequestGloas performs a merge with any union data inside the ExecutionPayloadBidRequest_ExecutionPayloadBid, using the provided ExecutionPayloadBidRequestGloas
+func (t *ExecutionPayloadBidRequest_ExecutionPayloadBid) MergeExecutionPayloadBidRequestGloas(v ExecutionPayloadBidRequestGloas) error {
+	v.Version = "GLOAS"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t ExecutionPayloadBidRequest_ExecutionPayloadBid) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"version"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t ExecutionPayloadBidRequest_ExecutionPayloadBid) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "GLOAS":
+		return t.AsExecutionPayloadBidRequestGloas()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t ExecutionPayloadBidRequest_ExecutionPayloadBid) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *ExecutionPayloadBidRequest_ExecutionPayloadBid) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsExecutionPayloadBidRequestGloas returns the union data inside the ExecutionPayloadBidSigning_ExecutionPayloadBid as a ExecutionPayloadBidRequestGloas
+func (t ExecutionPayloadBidSigning_ExecutionPayloadBid) AsExecutionPayloadBidRequestGloas() (ExecutionPayloadBidRequestGloas, error) {
+	var body ExecutionPayloadBidRequestGloas
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromExecutionPayloadBidRequestGloas overwrites any union data inside the ExecutionPayloadBidSigning_ExecutionPayloadBid as the provided ExecutionPayloadBidRequestGloas
+func (t *ExecutionPayloadBidSigning_ExecutionPayloadBid) FromExecutionPayloadBidRequestGloas(v ExecutionPayloadBidRequestGloas) error {
+	v.Version = "GLOAS"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeExecutionPayloadBidRequestGloas performs a merge with any union data inside the ExecutionPayloadBidSigning_ExecutionPayloadBid, using the provided ExecutionPayloadBidRequestGloas
+func (t *ExecutionPayloadBidSigning_ExecutionPayloadBid) MergeExecutionPayloadBidRequestGloas(v ExecutionPayloadBidRequestGloas) error {
+	v.Version = "GLOAS"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t ExecutionPayloadBidSigning_ExecutionPayloadBid) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"version"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t ExecutionPayloadBidSigning_ExecutionPayloadBid) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "GLOAS":
+		return t.AsExecutionPayloadBidRequestGloas()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t ExecutionPayloadBidSigning_ExecutionPayloadBid) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *ExecutionPayloadBidSigning_ExecutionPayloadBid) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsExecutionPayloadEnvelopeRequestGloas returns the union data inside the ExecutionPayloadEnvelopeRequest_ExecutionPayloadEnvelope as a ExecutionPayloadEnvelopeRequestGloas
+func (t ExecutionPayloadEnvelopeRequest_ExecutionPayloadEnvelope) AsExecutionPayloadEnvelopeRequestGloas() (ExecutionPayloadEnvelopeRequestGloas, error) {
+	var body ExecutionPayloadEnvelopeRequestGloas
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromExecutionPayloadEnvelopeRequestGloas overwrites any union data inside the ExecutionPayloadEnvelopeRequest_ExecutionPayloadEnvelope as the provided ExecutionPayloadEnvelopeRequestGloas
+func (t *ExecutionPayloadEnvelopeRequest_ExecutionPayloadEnvelope) FromExecutionPayloadEnvelopeRequestGloas(v ExecutionPayloadEnvelopeRequestGloas) error {
+	v.Version = "GLOAS"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeExecutionPayloadEnvelopeRequestGloas performs a merge with any union data inside the ExecutionPayloadEnvelopeRequest_ExecutionPayloadEnvelope, using the provided ExecutionPayloadEnvelopeRequestGloas
+func (t *ExecutionPayloadEnvelopeRequest_ExecutionPayloadEnvelope) MergeExecutionPayloadEnvelopeRequestGloas(v ExecutionPayloadEnvelopeRequestGloas) error {
+	v.Version = "GLOAS"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t ExecutionPayloadEnvelopeRequest_ExecutionPayloadEnvelope) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"version"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t ExecutionPayloadEnvelopeRequest_ExecutionPayloadEnvelope) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "GLOAS":
+		return t.AsExecutionPayloadEnvelopeRequestGloas()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t ExecutionPayloadEnvelopeRequest_ExecutionPayloadEnvelope) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *ExecutionPayloadEnvelopeRequest_ExecutionPayloadEnvelope) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsExecutionPayloadEnvelopeRequestGloas returns the union data inside the ExecutionPayloadEnvelopeSigning_ExecutionPayloadEnvelope as a ExecutionPayloadEnvelopeRequestGloas
+func (t ExecutionPayloadEnvelopeSigning_ExecutionPayloadEnvelope) AsExecutionPayloadEnvelopeRequestGloas() (ExecutionPayloadEnvelopeRequestGloas, error) {
+	var body ExecutionPayloadEnvelopeRequestGloas
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromExecutionPayloadEnvelopeRequestGloas overwrites any union data inside the ExecutionPayloadEnvelopeSigning_ExecutionPayloadEnvelope as the provided ExecutionPayloadEnvelopeRequestGloas
+func (t *ExecutionPayloadEnvelopeSigning_ExecutionPayloadEnvelope) FromExecutionPayloadEnvelopeRequestGloas(v ExecutionPayloadEnvelopeRequestGloas) error {
+	v.Version = "GLOAS"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeExecutionPayloadEnvelopeRequestGloas performs a merge with any union data inside the ExecutionPayloadEnvelopeSigning_ExecutionPayloadEnvelope, using the provided ExecutionPayloadEnvelopeRequestGloas
+func (t *ExecutionPayloadEnvelopeSigning_ExecutionPayloadEnvelope) MergeExecutionPayloadEnvelopeRequestGloas(v ExecutionPayloadEnvelopeRequestGloas) error {
+	v.Version = "GLOAS"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t ExecutionPayloadEnvelopeSigning_ExecutionPayloadEnvelope) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"version"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t ExecutionPayloadEnvelopeSigning_ExecutionPayloadEnvelope) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "GLOAS":
+		return t.AsExecutionPayloadEnvelopeRequestGloas()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t ExecutionPayloadEnvelopeSigning_ExecutionPayloadEnvelope) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *ExecutionPayloadEnvelopeSigning_ExecutionPayloadEnvelope) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsPayloadAttestationMessageRequestGloas returns the union data inside the PayloadAttestationMessageRequest_PayloadAttestationMessage as a PayloadAttestationMessageRequestGloas
+func (t PayloadAttestationMessageRequest_PayloadAttestationMessage) AsPayloadAttestationMessageRequestGloas() (PayloadAttestationMessageRequestGloas, error) {
+	var body PayloadAttestationMessageRequestGloas
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromPayloadAttestationMessageRequestGloas overwrites any union data inside the PayloadAttestationMessageRequest_PayloadAttestationMessage as the provided PayloadAttestationMessageRequestGloas
+func (t *PayloadAttestationMessageRequest_PayloadAttestationMessage) FromPayloadAttestationMessageRequestGloas(v PayloadAttestationMessageRequestGloas) error {
+	v.Version = "GLOAS"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergePayloadAttestationMessageRequestGloas performs a merge with any union data inside the PayloadAttestationMessageRequest_PayloadAttestationMessage, using the provided PayloadAttestationMessageRequestGloas
+func (t *PayloadAttestationMessageRequest_PayloadAttestationMessage) MergePayloadAttestationMessageRequestGloas(v PayloadAttestationMessageRequestGloas) error {
+	v.Version = "GLOAS"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t PayloadAttestationMessageRequest_PayloadAttestationMessage) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"version"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t PayloadAttestationMessageRequest_PayloadAttestationMessage) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "GLOAS":
+		return t.AsPayloadAttestationMessageRequestGloas()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t PayloadAttestationMessageRequest_PayloadAttestationMessage) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *PayloadAttestationMessageRequest_PayloadAttestationMessage) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsPayloadAttestationMessageRequestGloas returns the union data inside the PayloadAttestationMessageSigning_PayloadAttestationMessage as a PayloadAttestationMessageRequestGloas
+func (t PayloadAttestationMessageSigning_PayloadAttestationMessage) AsPayloadAttestationMessageRequestGloas() (PayloadAttestationMessageRequestGloas, error) {
+	var body PayloadAttestationMessageRequestGloas
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromPayloadAttestationMessageRequestGloas overwrites any union data inside the PayloadAttestationMessageSigning_PayloadAttestationMessage as the provided PayloadAttestationMessageRequestGloas
+func (t *PayloadAttestationMessageSigning_PayloadAttestationMessage) FromPayloadAttestationMessageRequestGloas(v PayloadAttestationMessageRequestGloas) error {
+	v.Version = "GLOAS"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergePayloadAttestationMessageRequestGloas performs a merge with any union data inside the PayloadAttestationMessageSigning_PayloadAttestationMessage, using the provided PayloadAttestationMessageRequestGloas
+func (t *PayloadAttestationMessageSigning_PayloadAttestationMessage) MergePayloadAttestationMessageRequestGloas(v PayloadAttestationMessageRequestGloas) error {
+	v.Version = "GLOAS"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t PayloadAttestationMessageSigning_PayloadAttestationMessage) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"version"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t PayloadAttestationMessageSigning_PayloadAttestationMessage) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "GLOAS":
+		return t.AsPayloadAttestationMessageRequestGloas()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t PayloadAttestationMessageSigning_PayloadAttestationMessage) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *PayloadAttestationMessageSigning_PayloadAttestationMessage) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsProposerPreferencesRequestGloas returns the union data inside the ProposerPreferencesRequest_ProposerPreferences as a ProposerPreferencesRequestGloas
+func (t ProposerPreferencesRequest_ProposerPreferences) AsProposerPreferencesRequestGloas() (ProposerPreferencesRequestGloas, error) {
+	var body ProposerPreferencesRequestGloas
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromProposerPreferencesRequestGloas overwrites any union data inside the ProposerPreferencesRequest_ProposerPreferences as the provided ProposerPreferencesRequestGloas
+func (t *ProposerPreferencesRequest_ProposerPreferences) FromProposerPreferencesRequestGloas(v ProposerPreferencesRequestGloas) error {
+	v.Version = "GLOAS"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeProposerPreferencesRequestGloas performs a merge with any union data inside the ProposerPreferencesRequest_ProposerPreferences, using the provided ProposerPreferencesRequestGloas
+func (t *ProposerPreferencesRequest_ProposerPreferences) MergeProposerPreferencesRequestGloas(v ProposerPreferencesRequestGloas) error {
+	v.Version = "GLOAS"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t ProposerPreferencesRequest_ProposerPreferences) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"version"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t ProposerPreferencesRequest_ProposerPreferences) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "GLOAS":
+		return t.AsProposerPreferencesRequestGloas()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t ProposerPreferencesRequest_ProposerPreferences) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *ProposerPreferencesRequest_ProposerPreferences) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsProposerPreferencesRequestGloas returns the union data inside the ProposerPreferencesSigning_ProposerPreferences as a ProposerPreferencesRequestGloas
+func (t ProposerPreferencesSigning_ProposerPreferences) AsProposerPreferencesRequestGloas() (ProposerPreferencesRequestGloas, error) {
+	var body ProposerPreferencesRequestGloas
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromProposerPreferencesRequestGloas overwrites any union data inside the ProposerPreferencesSigning_ProposerPreferences as the provided ProposerPreferencesRequestGloas
+func (t *ProposerPreferencesSigning_ProposerPreferences) FromProposerPreferencesRequestGloas(v ProposerPreferencesRequestGloas) error {
+	v.Version = "GLOAS"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeProposerPreferencesRequestGloas performs a merge with any union data inside the ProposerPreferencesSigning_ProposerPreferences, using the provided ProposerPreferencesRequestGloas
+func (t *ProposerPreferencesSigning_ProposerPreferences) MergeProposerPreferencesRequestGloas(v ProposerPreferencesRequestGloas) error {
+	v.Version = "GLOAS"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t ProposerPreferencesSigning_ProposerPreferences) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"version"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t ProposerPreferencesSigning_ProposerPreferences) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "GLOAS":
+		return t.AsProposerPreferencesRequestGloas()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t ProposerPreferencesSigning_ProposerPreferences) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *ProposerPreferencesSigning_ProposerPreferences) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }

@@ -287,3 +287,94 @@ func TestPopulateUnmarshalError(t *testing.T) {
 		t.Fatalf("expected wrapped decode error, got %v", err)
 	}
 }
+
+func loadTestConfig(t *testing.T, extra string) (*Config, error) {
+	t.Helper()
+	fs := afero.NewMemMapFs()
+	certPath, keyPath := testCertKeyPaths(t)
+	yamlBody := strings.ReplaceAll(validConfig, "/path/to/server.crt", certPath)
+	yamlBody = strings.ReplaceAll(yamlBody, "/path/to/server.key", keyPath)
+	yamlBody += extra
+	if err := afero.WriteFile(fs, "test.yaml", []byte(yamlBody), 0o644); err != nil {
+		t.Fatalf("WriteFile error = %v", err)
+	}
+	return Load("test.yaml", fs)
+}
+
+func TestSlotsPerEpoch(t *testing.T) {
+	cfg, err := loadTestConfig(t, "")
+	if err != nil {
+		t.Fatalf("Load error = %v", err)
+	}
+	if cfg.SlotsPerEpoch != 32 {
+		t.Fatalf("expected default slots_per_epoch 32, got %d", cfg.SlotsPerEpoch)
+	}
+
+	cfg, err = loadTestConfig(t, "\nslots_per_epoch: 8\n")
+	if err != nil {
+		t.Fatalf("Load error = %v", err)
+	}
+	if cfg.SlotsPerEpoch != 8 {
+		t.Fatalf("expected slots_per_epoch 8, got %d", cfg.SlotsPerEpoch)
+	}
+
+	_, err = loadTestConfig(t, "\nslots_per_epoch: 0\n")
+	if err == nil || !strings.Contains(err.Error(), "slots_per_epoch must be greater than 0") {
+		t.Fatalf("expected slots_per_epoch error, got %v", err)
+	}
+}
+
+func TestAccountRefreshInterval(t *testing.T) {
+	cfg, err := loadTestConfig(t, "")
+	if err != nil {
+		t.Fatalf("Load error = %v", err)
+	}
+	if cfg.Dirk.AccountRefreshInterval != 10*time.Minute {
+		t.Fatalf("expected default account_refresh_interval 10m, got %s", cfg.Dirk.AccountRefreshInterval)
+	}
+
+	for _, tc := range []struct {
+		value   string
+		want    time.Duration
+		wantErr bool
+	}{
+		{value: "90s", want: 90 * time.Second},
+		{value: "0s", wantErr: true},
+		{value: "-1m", wantErr: true},
+	} {
+		orig := validConfig
+		validConfig = strings.Replace(orig, "  wallet: ", "  account_refresh_interval: "+tc.value+"\n  wallet: ", 1)
+		cfg, err := loadTestConfig(t, "")
+		validConfig = orig
+		if tc.wantErr {
+			if err == nil || !strings.Contains(err.Error(), "dirk.account_refresh_interval must be greater than 0") {
+				t.Fatalf("%s: expected account_refresh_interval error, got %v", tc.value, err)
+			}
+			continue
+		}
+		if err != nil {
+			t.Fatalf("%s: Load error = %v", tc.value, err)
+		}
+		if cfg.Dirk.AccountRefreshInterval != tc.want {
+			t.Fatalf("%s: expected %s, got %s", tc.value, tc.want, cfg.Dirk.AccountRefreshInterval)
+		}
+	}
+}
+
+func TestStrictSigningRoot(t *testing.T) {
+	cfg, err := loadTestConfig(t, "")
+	if err != nil {
+		t.Fatalf("Load error = %v", err)
+	}
+	if cfg.StrictSigningRoot {
+		t.Fatalf("expected strict_signing_root to default to false")
+	}
+
+	cfg, err = loadTestConfig(t, "\nstrict_signing_root: true\n")
+	if err != nil {
+		t.Fatalf("Load error = %v", err)
+	}
+	if !cfg.StrictSigningRoot {
+		t.Fatalf("expected strict_signing_root true")
+	}
+}

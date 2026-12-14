@@ -1,0 +1,30 @@
+{
+    "type": "EXECUTION_PAYLOAD_BID",
+    "fork_info": {
+        "fork": {
+            "previous_version": "0x06000000",
+            "current_version": "0x07000000",
+            "epoch": "500000"
+        },
+        "genesis_validators_root": "0x4b363db94e286120d76eb905340fdd4e54bfe9f06bf33ff6cf5ad27f511bfe95"
+    },
+    "execution_payload_bid": {
+        "version": "GLOAS",
+        "data": {
+            "parent_block_hash": "0x367cbd40ac7318427aadb97345a91fa2e965daf3158d7f1846f1306305f41bef",
+            "parent_block_root": "0xfd18cf40cc907a739be483f1ca0ee23ad65cdd3df23205eabc6d660a75d1f54e",
+            "block_hash": "0xa759d8029a69d4fdd8b3996086e9722983977e4efc1f12f4098ea3d93e868a6b",
+            "prev_randao": "0x100814c335d0ced5014cfa9d2e375e6d9b4e197381f8ce8af0473200fdc917fd",
+            "fee_recipient": "0x6fdfab408c56b6105a76eff5c0435d09fc6ed7a9",
+            "gas_limit": "30000000",
+            "builder_index": "1",
+            "slot": "16000001",
+            "value": "1000000000",
+            "execution_payment": "0",
+            "blob_kzg_commitments": [
+                "0xa94170080872584e54a1cf092d845703b13907f2e6b3b1c0ad573b910530499e3bcd48c6378846b80d2bfa58c81cf3d5"
+            ],
+            "execution_requests_root": "0x9281f35130db9307986fb7c4fe38ca5554f725982f9ccde6a5b12d77b001bdfa"
+        }
+    }
+}

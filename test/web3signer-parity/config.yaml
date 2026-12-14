@@ -4,4 +4,4 @@ http-host-allowlist: "*"
 logging: ALL 
 
 eth2.slashing-protection-enabled: false
-eth2.network: "mainnet"
+eth2.network: "/app/network.yaml"

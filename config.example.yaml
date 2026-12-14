@@ -13,6 +13,10 @@ dirk:
     - "dirk.example.com:9091"
     - "dirk-two.example.com:9091"
   wallet: "wallet-name"
+  # Optional: how often to re-fetch the wallet's accounts from Dirk.
+  # A GET to /api/v1/eth2/publicKeys also refreshes immediately and restarts this interval.
+  # Default is 10m.
+  account_refresh_interval: 10m
 
 # TLS for authing to Dirk
 ssl:
@@ -40,3 +44,14 @@ otlp:
 # of your custom network (e.g. 0x10000910 would be hoodi)
 # Default is mainnet
 network: "mainnet"
+
+# Optional: SLOTS_PER_EPOCH of the network. Used to work out which fork version
+# (fork_info.previous_version or current_version) applies to a request's slot.
+# Default is 32 (the mainnet preset); set to 8 for minimal-preset devnets.
+slots_per_epoch: 32
+
+# Optional: requests may include a signingRoot field. It is always compared with the
+# signing root computed from the request; a mismatch is logged as a warning.
+# When true, a mismatch (or an invalid signingRoot) is also rejected with a 400.
+# Default is false.
+strict_signing_root: false
