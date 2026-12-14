@@ -263,12 +263,12 @@ passes parity.
 
 ## Dependencies
 
-- `github.com/attestantio/go-eth2-client` is `replace`d with
-  `github.com/jshufro/go-eth2-client` (branch `jms/syncaggselectiondatajson`)
-  until upstream PR #282 lands. Upstream `altair.SyncAggregatorSelectionData`
-  has no JSON/YAML methods. Decoding a spec request then silently zeroes
-  `subcommittee_index`, which gives wrong selection proofs. If the replace is
-  dropped, stop aliasing that schema instead.
+- `github.com/attestantio/go-eth2-client` must include commit `8923331`
+  (upstream PR #282, merged after v0.30.4), hence the pseudo-version in
+  `go.mod`. Don't downgrade to v0.30.4 or earlier: there
+  `altair.SyncAggregatorSelectionData` has no JSON/YAML methods, so decoding a
+  spec request silently zeroes `subcommittee_index` and gives wrong selection
+  proofs.
 - go-eth2-client ≥ v0.30 uses dynamic-ssz codegen, not fastssz. Code here
   depends only on `typeconv.HashRoot` (`HashTreeRoot() ([32]byte, error)`).
   Don't reintroduce `fastssz.HashRoot`.

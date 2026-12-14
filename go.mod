@@ -2,13 +2,10 @@ module github.com/jshufro/remote-signer-dirk-interop
 
 go 1.25.8
 
-// Until https://github.com/attestantio/go-eth2-client/pull/282
-replace github.com/attestantio/go-eth2-client => github.com/jshufro/go-eth2-client v0.0.0-20261202191858-bd31bc18823b
-
 require (
 	github.com/OffchainLabs/go-bitfield v0.0.0-20251031151322-f427d04d8506
 	github.com/attestantio/dirk v1.2.1
-	github.com/attestantio/go-eth2-client v0.30.4
+	github.com/attestantio/go-eth2-client v0.30.5-0.20261213152442-8923331142c0
 	github.com/herumi/bls-eth-go-binary v1.36.1
 	github.com/neilotoole/slogt v1.1.0
 	github.com/oapi-codegen/runtime v1.2.0
